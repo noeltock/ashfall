@@ -61,21 +61,25 @@ export async function loadPlayer(lib, scene, prepare = false, target = $("#playe
     status.replaceChildren();
     const offline = () => { status.textContent = "Source unavailable. Reconnect the drive or choose another shot."; };
     video.onerror = offline;
-    // Let the poster remain visible while the browser seeks to the marked in point.
-    // The native controls otherwise animate a spinner over the decoded first frame.
-    if (video.id === "player") {
-      const waiting = setTimeout(() => {
-        if (video.isConnected && !video.error && video.readyState < 2) status.textContent = "Loading preview…";
-      }, 900);
-      video.addEventListener("loadeddata", () => {
-        clearTimeout(waiting);
-        // A paused video at zero can keep displaying the file poster even
-        // after it decodes the first frame.
-        video.removeAttribute("poster");
-        video.controls = true;
-        status.replaceChildren();
-      }, { once: true });
-    }
+    // A recording's poster can show an entirely different moment. Keep the
+    // frame covered until the browser has decoded the selected in point.
+    const picture = video.closest(".picture");
+    const start = Number(video.dataset.start);
+    const waiting = setTimeout(() => {
+      if (video.isConnected && !video.error && picture.ariaBusy === "true")
+        status.textContent = "Loading preview…";
+    }, 900);
+    const reveal = () => {
+      if (video.seeking || video.readyState < 2 || video.currentTime + .05 < start) return;
+      clearTimeout(waiting);
+      for (const event of ["loadeddata", "seeked", "canplay", "playing"])
+        video.removeEventListener(event, reveal);
+      picture.setAttribute("aria-busy", "false");
+      if (video.id === "player") video.controls = true;
+      if (!video.error) status.replaceChildren();
+    };
+    for (const event of ["loadeddata", "seeked", "canplay", "playing"])
+      video.addEventListener(event, reveal);
     if (scene?.cues?.length) {
       const node = video.closest(".viewer").querySelector('[data-overlay="caption"]');
       const update = () => {
@@ -87,7 +91,7 @@ export async function loadPlayer(lib, scene, prepare = false, target = $("#playe
     }
     video.muted = !!scene?.mute;
     video.src = src;
-    video.currentTime = Number(video.dataset.start);
+    video.currentTime = start;
     if (sound) {
       const audio = document.createElement("audio");
       video.after(audio);

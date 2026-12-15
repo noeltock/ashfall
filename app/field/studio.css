@@ -103,6 +103,17 @@
   container-type: inline-size;
 }
 .viewer.framed .picture { max-width: calc(49vh * (var(--aspect))); }
+.picture[aria-busy="true"] > * { opacity: 0; }
+.picture[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .picture[aria-busy="true"]::after { animation: skeleton 1.4s ease-in-out infinite; }
+}
 .picture video { position: absolute; inset: 0; width: 100%; height: 100%; }
 .picture :is(.overline, .subtitle) {
   position: absolute;

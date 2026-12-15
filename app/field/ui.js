@@ -48,9 +48,9 @@ export function preview(shot, scene = null, ratio = "") {
   if (!shot) return empty("No picture yet", "Choose a shot from the library.");
   const fit = scene?.fit === "fill" ? "cover" : "contain";
   const pos = (scene?.crop ?? 0.5) * 100;
-  return `<div class="viewer ${ratio ? "framed" : ""}"><div class="picture" style="--aspect:${esc(ratio.replace(":", "/") || "16/9")}">
+  return `<div class="viewer ${ratio ? "framed" : ""}"><div class="picture" aria-busy="true" style="--aspect:${esc(ratio.replace(":", "/") || "16/9")}">
     <video playsinline preload="auto" id="player" data-shot="${esc(shot.id)}" data-start="${scene?.in ?? shot.in}"
-      style="object-fit:${fit};object-position:${pos}% ${pos}%" poster="${esc(shot.poster || "")}"></video>
+      style="object-fit:${fit};object-position:${pos}% ${pos}%"></video>
     <span class="overline" data-overlay="title">${esc(scene?.title)}</span>
     <span class="subtitle" data-overlay="caption">${esc(scene?.caption)}</span>
     </div></div><div class="media-info" role="status"></div>`;
