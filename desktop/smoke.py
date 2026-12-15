@@ -43,9 +43,11 @@ def main():
             assert response.status == 200
             assert b'<html' in response.read()
         catalog = get('/api/field/catalog')
-        assert len(catalog['shots']) == 3
+        assert len(catalog['shots']) == 4
         docs = get('/api/field/workspace')['docs']
         film = next(doc for doc in docs if doc['kind'] == 'film')
+        assert len(film['scenes']) == 3
+        assert all('door' not in s['label'] for s in film['scenes'])
         request = Request(base + '/api/field/export',
                           data=json.dumps({'id': film['id'], 'rev': film['rev']}).encode(),
                           headers={'X-Studio': '1', 'Content-Type': 'application/json', 'Origin': base})
@@ -63,7 +65,7 @@ def main():
                                 'format=duration', '-of', 'json', str(exports[0])],
                                capture_output=True, text=True, check=True)
         assert 12 < float(json.loads(probe.stdout)['format']['duration']) < 14
-        print(json.dumps({'result': 'passed', 'shots': 3, 'export': str(exports[0]),
+        print(json.dumps({'result': 'passed', 'shots': len(film['scenes']), 'export': str(exports[0]),
                           'worker_exit': process.returncode, 'job': job['id']}))
     finally:
         if process.poll() is None:

@@ -60,7 +60,7 @@ def main():
                         help='Adjust embedded camera timestamps by this many seconds')
     parser.add_argument('--place', default='')
     parser.add_argument('--date', default='', help='Field date (YYYY-MM-DD)')
-    parser.add_argument('--sample', action='store_true', help='Create a fictional practice film in an empty workspace')
+    parser.add_argument('--sample', action='store_true', help='Create a three-shot practice film in an empty workspace')
     parser.add_argument('--prepare-only', action='store_true', help='Import and exit')
     args = parser.parse_args()
     if args.action == 'demo':

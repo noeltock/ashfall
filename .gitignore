@@ -8,6 +8,11 @@
 *.mov
 *.MOV
 *.MP4
+# Only the reviewed, silent practice excerpts.
+!/practice/courtyard.mp4
+!/practice/shelter.mp4
+!/practice/grass.mp4
+!/practice/ring.mp4
 *.wav
 *.m4a
 *.srt

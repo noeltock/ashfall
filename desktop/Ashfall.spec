@@ -12,6 +12,8 @@ for name in ('app', 'knowledge', 'dist'):
 for name in ('LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/Geist.txt'):
     if (root / name).is_file():
         datas.append((str(root / name), 'notices'))
+for name in ('checksums.json', 'courtyard.mp4', 'grass.mp4', 'ring.mp4', 'shelter.mp4'):
+    datas.append((str(root / 'practice' / name), 'ashfall/practice'))
 a = Analysis([str(root / 'desktop' / 'launcher.py')], pathex=[str(root / 'src')],
              binaries=[], datas=datas, hiddenimports=collect_submodules('ashfall'),
              excludes=['tkinter', 'torch', 'mlx', 'transformers'], noarchive=False)

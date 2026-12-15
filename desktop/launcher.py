@@ -177,7 +177,7 @@ def gui():
             title.setFrame_(((24, 222), (552, 34)))
             self.window.contentView().addSubview_(title)
             self.label = C.NSTextField.wrappingLabelWithString_(
-                'Make a film from your own footage or try the three-shot ferry crossing.')
+                'Make a film from your own footage or try a three-shot film about Nari.')
             self.label.setFont_(C.NSFont.systemFontOfSize_(14))
             self.label.setFrame_(((24, 125), (552, 82)))
             self.window.contentView().addSubview_(self.label)
