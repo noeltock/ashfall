@@ -7,9 +7,15 @@
 Paste this into Codex, Claude Code or any agent that can run commands and read files on your computer.
 
 ```text
-Use my local Ashfall checkout or install https://github.com/noeltock/ashfall.
-Follow AGENTS.md. Ask where my footage is and what story I want to tell.
-Make a first cut I can edit.
+We want to bring all our mission footage into Ashfall, an agentic video
+editor. Can you get it running on this computer?
+
+Use our local copy or install it from https://github.com/noeltock/ashfall
+and follow AGENTS.md.
+
+Ask us where the footage is and what story we want to tell. Find out
+if we have Telegram chats, photos, notes or anything else that might
+help you piece together what happened. Then make a first cut we can edit.
 ```
 
 Already in Ashfall? Choose **Get started** for a prompt linked to your open studio. [Prepare your material](FIELD.md#prepare-your-material) or [explore a sample film](#try-a-film).
