@@ -126,6 +126,7 @@ function draw(reset = false) {
   } else html = slate(c);
   nav();
   $(".desk").innerHTML = `<div class="page-body">${html}</div>`;
+  $(".desk").setAttribute("aria-busy", "false");
   $(".desk").scrollTop = reset ? 0 : old;
   if ($("#matches .rail")) $("#matches .rail").scrollTop = reset ? 0 : rail;
   if (c.mode === "Cut" && c.doc?.kind === "film") {
@@ -250,7 +251,10 @@ async function start() {
   c.selects = c.store.get("selects") || { kind: "selects", id: "selects", scenes: [] };
   c.settings = c.store.get("settings") || { kind: "settings", id: "settings", ratio: "16:9", title: c.archive ? "Archive" : "" };
   $("#sidebar").innerHTML = icon("menu");
-  $("#sidebar").onclick = () => $("#studio").classList.toggle("sidebar-closed");
+  $("#sidebar").onclick = () => {
+    const closed = $("#studio").classList.toggle("sidebar-closed");
+    $("#sidebar").setAttribute("aria-expanded", String(!closed));
+  };
   $("#import").onclick = () => importFiles(c);
   await refresh();
   window.addEventListener("hashchange", () => route().catch(handle));
@@ -291,4 +295,4 @@ async function start() {
   await route();
   if (info.job.state === "rendering") pollJob(c);
 }
-start().catch(e => { $(".desk").innerHTML = `<div class="state">${esc(e.message)} ${link("Try again", location.pathname, "button")}</div>`; });
+start().catch(e => { $(".desk").setAttribute("aria-busy", "false"); $(".desk").innerHTML = `<div class="state">${esc(e.message)} ${link("Try again", location.pathname, "button")}</div>`; });

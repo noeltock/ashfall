@@ -21,7 +21,7 @@ body {
   font: var(--text-md) / 1.5 var(--sans);
   color: var(--ink);
   background: var(--frame);
-  min-width: 1100px;
+  min-width: 0;
   overflow: hidden;
 }
 a {
@@ -166,7 +166,7 @@ p {
 }
 .topbar {
   flex: none;
-  height: var(--bar);
+  min-height: var(--bar);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -184,7 +184,13 @@ p {
 .crumbs a:hover {
   color: var(--ink);
 }
+.crumbs > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .crumbs > :last-child {
+  flex-shrink: 0;
   color: var(--ink);
   font-weight: 500;
 }

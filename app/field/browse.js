@@ -59,6 +59,16 @@ function usedIn(c, s) {
   return links.length ? panel("Used in", links.join("")) : "";
 }
 
+function dayDetails(s) {
+  const evidence = (s.dayEvidence || []).filter(Boolean);
+  const gps = s.gps;
+  const hasGps = gps && Number.isFinite(gps.latitude) && Number.isFinite(gps.longitude);
+  if (!evidence.length && !hasGps && !s.dayAmbiguous) return "";
+  return `<details class="day-details"><summary>Day details${s.dayAmbiguous ? ' <span class="tag">Dates differ</span>' : ""}</summary>
+    <div class="stack">${evidence.map(line => `<p class="meta">${esc(line)}</p>`).join("")}
+    ${hasGps ? `<details><summary>Recorded coordinates</summary><p class="mono">${esc(gps.latitude)}, ${esc(gps.longitude)}</p>${gps.basis ? `<p class="meta">${esc(gps.basis)}</p>` : ""}</details>` : ""}</div></details>`;
+}
+
 export function player(c, s, at) {
   const pick = c.range?.shot === s.id ? c.range : select(s);
   c.range = pick;
@@ -79,6 +89,7 @@ export function player(c, s, at) {
     ${s.description && !s.description.startsWith(s.title) ? `<p class="copy">${esc(s.description)}</p>` : ""}
     <div class="cluster">${c.view === "log" ? link("Open in library →", path("library", { shot: s.id }), "plain") : link(date(dayOf(s)) + " · Field log →", path("log", { date: dayOf(s), shot: s.id }), "plain")}
       ${s.link ? link("Open source ↗", s.link, "plain push") : ""}</div>
+    ${dayDetails(s)}
     ${s.lines?.length ? panel("Transcript", `<div class="rail short">${s.lines.map(([t, text], i) =>
       `<button class="passage" data-act="passage" data-id="${i}"><span class="mono">${clock(t)}</span><span>${esc(text)}</span></button>`).join("")}</div>`, '<span class="tag">Draft</span> ' + act("Clean takes", "takes", s.id, "sm"), false) : ""}
     ${c.view === "library" ? supporting(c, s) : ""}${usedIn(c, s)}</div>`;
