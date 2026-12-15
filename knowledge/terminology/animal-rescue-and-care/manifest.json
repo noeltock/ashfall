@@ -1,0 +1,11 @@
+{
+  "id": "animal-rescue-and-care",
+  "label": "Animal rescue and care",
+  "languages": [
+    "uk",
+    "ru",
+    "en"
+  ],
+  "version": "1.0.0",
+  "licence": "CC-BY-4.0"
+}
