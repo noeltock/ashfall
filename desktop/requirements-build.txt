@@ -1,0 +1,10 @@
+# Desktop-only dependencies. Host FFmpeg and FFprobe are never bundled.
+PyInstaller==6.19.0
+pyinstaller-hooks-contrib==2026.1
+pyobjc-core==12.1
+pyobjc-framework-Cocoa==12.1
+Pillow==12.1.1
+altgraph==0.17.5
+macholib==1.16.4
+packaging==26.0
+setuptools==82.0.0
