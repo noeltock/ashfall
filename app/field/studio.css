@@ -414,7 +414,15 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
 }
-#agent-prompt { flex: 1 1 22rem; font-size: var(--text-md); line-height: 1.6; user-select: all; }
-.manual-start { color: var(--ink-2); font-size: var(--text-md); }
-.manual-start summary { cursor: pointer; padding-block: var(--space-2); font-weight: 500; }
-.manual-start .stack { padding: var(--space-3) 0; max-width: 38rem; }
+#agent-prompt { flex: 1 1 22rem; font: var(--text-sm)/1.6 var(--mono); text-wrap: balance; user-select: all; }
+.manual-start { margin-top: var(--space-3); }
+.manual-start ol.copy {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: 1.4em;
+  white-space: normal;
+}
+.manual-start li { padding-left: var(--space-1); }
+.manual-start li::marker { color: var(--muted); }
+.manual-start strong { color: var(--ink); font-weight: 500; }

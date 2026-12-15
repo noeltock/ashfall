@@ -17,14 +17,16 @@ export function onboarding(c) {
           <p class="meta" role="status" id="copy-result">Your agent will ask about the shoot and bring back a cut you can edit.</p>
         </div>
       </section>
-      <details class="manual-start">
-        <summary>Set up manually</summary>
-        <div class="stack">
-          <p class="copy">${c.sample && !c.projectUrl ? "Name a new project to keep your footage separate from the sample. " : ""}Choose your recordings in Import. Add matching subtitles or a Telegram export if you have them.</p>
-          <p class="copy">In Library, mark a moment and choose Keep. Save a few shots, then choose Cut from selects.</p>
-          <div class="cluster">${manual}${c.sample ? "" : act("Start a script", "newFilm")}</div>
-        </div>
-      </details>
+      <section class="manual-start stack">
+        <h2>Edit without an agent</h2>
+        <ol class="copy">
+          ${c.sample ? `<li>${c.projectUrl ? "Open your project." : "Create a project to keep your footage separate from the sample."}</li>` : ""}
+          <li>Import your clips. You can include subtitles or a Telegram export.</li>
+          <li>In <strong>Library</strong>, mark a moment and choose <strong>Keep</strong>. Repeat for each shot.</li>
+          <li>Choose <strong>Cut from selects</strong> to assemble your first cut.</li>
+        </ol>
+        <div class="cluster">${manual}${c.sample ? "" : act("Start a script", "newFilm")}</div>
+      </section>
     </div>`;
 }
 

@@ -18,7 +18,7 @@ Use the tokens in `app/shared/tokens.css`. Shared components live in `shell.css`
 | Page inset | 32 px, reducing to 24 or 16 px with available space |
 | Panel and card gap | 16 px |
 
-Keep body copy at 14 px and secondary labels at 13 px. Page titles use 28 px and section titles use 16 px. Use medium weight for controls and semibold for headings. Reserve monospace for measurements and technical references.
+Keep body copy at 14 px and secondary labels at 13 px. Page titles use 28 px and section titles use 16 px. Use medium weight for controls and semibold for headings. Use monospace for measurements, technical references and prompts meant to be copied.
 
 ## Colour and surfaces
 
@@ -39,6 +39,8 @@ At 1024, 1280 and 1600 px desktop widths, the page must fit without horizontal o
 ## Components and states
 
 Use a filled secondary button for ordinary actions and one gold primary action per area. Icon buttons need an accessible name. Selected navigation uses `aria-current`. Sidebar disclosure exposes `aria-expanded`. All keyboard controls retain a visible focus ring.
+
+Show instructions directly under a heading. Avoid accordions.
 
 A panel has a heading, body and optional action footer. Avoid nested panels. Field labels sit above their input. Related controls share a cluster and wrap together.
 
