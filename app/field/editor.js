@@ -106,10 +106,10 @@ function trim(c) {
   const s = c.doc.scenes[c.index];
   if (!s?.shot) return empty("This line needs a picture", "You can keep writing while you look for one.", act("Find a shot", "tab", "Script"));
   const option = (key, label) => `<label class="check"><input type="checkbox" data-scene="${key}" ${s[key] ? "checked" : ""}>${label}</label>`;
-  const edge = (key, label) => `<label class="field"><span class="field-label">${label} · seconds</span>
-    <div class="cluster"><input class="grow" type="number" min="0" step="0.05" data-scene="${key}" value="${s[key]}">
-    ${act("Set here", "setEdge", key, "sm")}</div></label>`;
-  return panel("Shot " + (c.index + 1), `<div class="double">${edge("in", "In")}${edge("out", "Out")}</div>
+  const edge = (key, label) => `<div class="field"><label class="field-label" for="trim-${key}">${label} · seconds</label>
+    <div class="cluster"><input class="grow" id="trim-${key}" type="number" min="0" step="0.05" data-scene="${key}" value="${s[key]}">
+    ${act("Set " + key + " here", "setEdge", key, "sm")}</div></div>`;
+  return panel("Shot " + (c.index + 1), `<div class="double trim-times">${edge("in", "In")}${edge("out", "Out")}</div>
     ${s.basis ? `<p class="meta">${esc(s.basis)}${s.anchor ? " · “" + esc(s.anchor) + "”" : ""}${s.approximate ? " · Approximate match" : ""}</p>` : ""}
     ${s.voice ? '<p class="meta">Move either edge to slide the picture under the same words.</p>' : ""}
     <div class="cluster"><select aria-label="Aspect ratio" data-edit="ratio">${options(frameOptions, c.doc.ratio)}</select>

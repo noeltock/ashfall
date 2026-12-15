@@ -55,6 +55,9 @@
   grid-template-columns: minmax(0, 1.65fr) minmax(22rem, 1fr);
 }
 .double { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.double.trim-times { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.trim-times .field > .cluster { min-width: 0; justify-self: stretch; }
+.version-info { overflow-wrap: anywhere; }
 .split.reverse { grid-template-columns: minmax(21rem, 1fr) minmax(0, 1.5fr); }
 .split.equal { grid-template-columns: minmax(0, 1fr) minmax(23rem, 1fr); }
 .pin-top { position: sticky; top: var(--space-4); }

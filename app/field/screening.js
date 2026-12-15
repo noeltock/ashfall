@@ -37,7 +37,8 @@ export function screening(c) {
   return heading("Screening room", edit + `<a class="button" href="${esc(v.file)}" download="${esc(versionName(v))}.mp4">Download MP4</a>`) +
     `<div class="split"><div class="stack">
       <video class="screening" controls playsinline preload="metadata" id="screen" src="${esc(v.file)}"></video>
-      <div class="cluster"><div class="grow"><h2>${esc(versionName(v))}</h2><span class="meta">${esc(metadata(v))}</span></div>
+      <div class="version-info"><h2>${esc(versionName(v))}</h2><span class="meta">${esc(metadata(v))}</span></div>
+      <div class="cluster">
       ${v.rev ? act(c.director ? "Review cut" : "Review timing", "critique", "", "sm primary") + act("Check export", "inspect", "", "sm") : ""}${act("Last 5 seconds", "ending", "", "sm")}${v.rev ? act(sameEdit ? "Edit this shot" : "Copy edit at playhead", "fromVersion", "", "sm") : ""}</div>${compare}
       <div id="critique" role="status"></div><div id="readings" role="status"></div>
     </div><aside class="stack">
