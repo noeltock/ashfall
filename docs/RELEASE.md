@@ -27,6 +27,8 @@ uv run --locked python scripts/check_distribution.py dist/packages
 gitleaks git --redact
 ```
 
+Before publishing, confirm which photographs and practice clips may be distributed and record their terms in [the notices](../THIRD_PARTY_NOTICES.md). The current set is for local review. The README cover is a still only and must stay out of the practice footage. The four clips in `practice/checksums.json` are silent. Check every frame and track before accepting a replacement.
+
 Use a new output folder per version. The package checker prints SHA-256 values. Check every new image, dependency notice, optional download and example manually. Install the wheel outside the tree, generate a practice workspace with a space in its path and reopen offline. Try an alternate opening, export it, transfer it and restore a backup. Keep release evidence free of personal paths and material.
 
 For a public desktop download, build from a reviewed tag, inventory bundled licences, sign and notarize, verify Gatekeeper on another Mac, and observe a new editor complete the first exercise without terminal help. Record setup time, playback, audio, upgrade and recovery results. Distribute only after the release decision.

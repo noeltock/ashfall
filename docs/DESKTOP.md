@@ -16,7 +16,7 @@ PyInstaller applies the ad hoc signatures required to execute Apple silicon bina
 
 ## Open and close a project
 
-Open Ashfall from Finder. **New project** creates an empty workspace at a new folder name. Bring your own clips in through Import. **Try a film** creates a new practice project below the configured project directory. It never seeds an existing folder. **Open project** selects an existing folder containing `studio.sqlite3`. The editor can import source clips into that project. The launcher opens the browser after its own server becomes ready. **Open browser** returns to that session if the tab was closed.
+Open Ashfall from Finder. **New project** creates an empty workspace at a new folder name. Bring your own clips in through Import. **Try a film** opens **The purple ring** in a new practice project below the configured project directory. It never seeds an existing folder. **Open project** selects an existing folder containing `studio.sqlite3`. The editor can import source clips into that project. The launcher opens the browser after its own server becomes ready. **Open browser** returns to that session if the tab was closed.
 
 Each server binds a free port on the loopback address. It never replaces a service already using a port. A shared `.ashfall.lock` advisory lock prevents cooperating Ashfall processes from opening the same project concurrently. Do not open it using older versions that do not honor this lock. Reopening the running application restores its launcher window. Only one project is managed by a launcher at a time.
 

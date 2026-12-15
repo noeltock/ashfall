@@ -12,13 +12,13 @@ uv run --locked ashfall doctor
 uv run --locked ashfall demo
 ```
 
-Open [Ashfall](http://127.0.0.1:8779/field/). **The last crossing** is a fictional three-shot exercise, drawn on your computer. Try these moves.
+Open [Ashfall](http://127.0.0.1:8779/field/). **The purple ring** is a 12.8-second practice film. Three silent clips follow Nari from the shelter to the grass. The courtyard clip shows a different dog and stays outside the cut. We wrote the messages and chose example dates and places for the exercise.
 
-1. Open **Field log**. The message was posted the morning after the crossing. Follow its date back to the footage.
-2. Open **The last crossing** under **Films**. Switch to **Cut**, choose the last shot and select **Try as opening**. You now have two versions to work with.
+1. Open **Field log** on 8 June and read the message posted on 9 June. Search **Library** for `grass`. Which of the two shots shows the ring?
+2. Open **The purple ring** under **Films**. Switch to **Cut**, choose the last shot and select **Try as opening**. You now have two versions to work with.
 3. Choose **Play cut**. Adjust the in and out points or split at the playhead. **Export** saves an MP4. Open it in **Screening room**, add a note and choose **Edit this shot**.
 
-Press Control-C in the terminal to stop the server. The sample command leaves populated workspaces alone. To start fresh, use `uv run --locked ashfall open`. This opens a separate workspace under `~/Ashfall/Studio`. Reuse any `--workspace` folder to return to it. Another port, such as `--port 8780`, lets you open a second project.
+Press Control-C in the terminal to stop the server. The sample command leaves populated workspaces alone. If you already tried an earlier demo, run `uv run --locked ashfall demo --workspace ~/Ashfall/Nari` to open a fresh copy. To start fresh, use `uv run --locked ashfall open`. This opens a separate workspace under `~/Ashfall/Studio`. Reuse any `--workspace` folder to return to it. Another port, such as `--port 8780`, lets you open a second project.
 
 ### Install with pip
 

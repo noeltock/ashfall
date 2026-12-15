@@ -3,12 +3,12 @@
 Choose one workspace folder. All commands print one JSON object. A successful command has `ok` set to `true`. Failures have `ok` set to `false`, an `error` object with `code` and `message`, and a nonzero process status. IDs and revisions come from the workspace services used by the browser. Never edit the database directly.
 
 ```sh
-ashfall projects --workspace ./practice
-ashfall search --workspace ./practice --query crossing
-ashfall search --workspace ./practice --query 'a ferry crossing' --mode pictures
-ashfall draft --workspace ./practice --id FILM_ID --rev 1 --title 'Another opening'
-ashfall export --workspace ./practice --id FILM_ID --rev 1
-ashfall inspect-export --workspace ./practice --id EXPORT_ID
+ashfall projects --workspace ~/Ashfall/Practice
+ashfall search --workspace ~/Ashfall/Practice --query grass
+ashfall search --workspace ~/Ashfall/Practice --query 'a dog rolling in the grass' --mode pictures
+ashfall draft --workspace ~/Ashfall/Practice --id FILM_ID --rev 1 --title 'Another opening'
+ashfall export --workspace ~/Ashfall/Practice --id FILM_ID --rev 1
+ashfall inspect-export --workspace ~/Ashfall/Practice --id EXPORT_ID
 ```
 
 `projects` lists saved films, notebooks and selects with their latest revisions, plus local exports. It examines the selected workspace only. Text search needs no model and returns shot, speech, message and document matches with IDs and available timings. Picture search uses the optional model and existing picture indexes. Text search accepts `--limit` from 1 to 200. Picture search can reduce the engine result with the same flag.
@@ -17,10 +17,10 @@ ashfall inspect-export --workspace ./practice --id EXPORT_ID
 
 ## Try a different opening
 
-Run `ashfall guide` to read this page from an installed copy. For a first exercise, run `ashfall demo --prepare-only --workspace ./practice` and then try this command.
+Run `ashfall guide` to read this page from an installed copy. For a first exercise, use a fresh folder. Run `ashfall demo --prepare-only --workspace ~/Ashfall/Practice` and then try this command.
 
 ```sh
-ashfall draft --workspace ./practice --id sample_film --rev 1 --opening 3 --title 'Start on shore'
+ashfall draft --workspace ~/Ashfall/Practice --id sample_film --rev 1 --opening 3 --title 'Start on the grass'
 ```
 
 Shot numbers begin at 1. Only the duplicate changes. The complete shot moves with its audio, cues and framing. Moves across a locked shot or a narration track are refused. Make a plain draft and choose cutaways in the editor for those cases. Pass the returned document ID to `export` with revision 1.
@@ -28,7 +28,7 @@ Shot numbers begin at 1. Only the duplicate changes. The complete shot moves wit
 ## Move a chosen version
 
 ```sh
-ashfall project-export --workspace ./practice --id FILM_ID --rev 1 --destination ./film-copy
+ashfall project-export --workspace ~/Ashfall/Practice --id FILM_ID --rev 1 --destination ./film-copy
 ashfall project-import --workspace ./another-workspace --source ./film-copy
 ```
 

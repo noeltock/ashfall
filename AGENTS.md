@@ -14,7 +14,7 @@ Use the brief and the selected workspace first. Ask only what changes the next e
 | A script or appeal | Which voice take should carry the piece, and where will people watch it? | Fit the narration, then try pictures against the words. Flag any line still missing a shot. |
 | An existing cut | What do you want to change in this version? | Try the change in a copy. Leave the original, locked shots and typed captions intact. |
 
-Ask for a specific readable file or directory if access is missing. Never ask for account passwords, Telegram sessions or an entire home directory. A chat is optional. When the material is unavailable, demonstrate the workflow with the fictional sample and say what you used.
+Ask for a specific readable file or directory if access is missing. Never ask for account passwords, Telegram sessions or an entire home directory. A chat is optional. When the material is unavailable, demonstrate the workflow with the built-in practice film and say what you used.
 
 ## Start small
 
@@ -26,7 +26,7 @@ For a rehearsal, use an empty workspace.
 uv run --locked ashfall demo
 ```
 
-Open [the studio](http://127.0.0.1:8779/field/) on the same computer. In **Films → The last crossing → Cut**, play all three shots. Try the last shot as the opening in a new version. Export and watch it. Use Control-C to stop a server you started. Leave existing sessions alone.
+Open [the studio](http://127.0.0.1:8779/field/) on the same computer. In **Films → The purple ring → Cut**, play all three shots. The clips are silent. The dates, places and messages are illustrative. The courtyard shot belongs to a separate rescue. Try the last shot as the opening in a new version. Export and watch it. Use Control-C to stop a server you started. Leave existing sessions alone.
 
 For a real project, choose a separate workspace. Replace the example paths and omit the chat option when there is no export.
 

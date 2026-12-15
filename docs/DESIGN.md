@@ -46,6 +46,6 @@ The initial workspace uses the shared skeleton primitive with a spoken loading s
 
 ## Verification
 
-Use fresh fictional practice and empty workspaces. Check Home, Library, Field log, Notebook, Films, Screening room and Settings at each desktop width. Open a film and exercise Script, Storyboard and Cut. Check sidebar expansion, keyboard focus, loading, missing media and long text. Play the practice film with browser audio muted. Close browsers and stop task-owned servers when finished.
+Use fresh practice and empty workspaces. Check Home, Library, Field log, Notebook, Films, Screening room and Settings at each desktop width. Open a film and exercise Script, Storyboard and Cut. Check sidebar expansion, keyboard focus, loading, missing media and long text. Play the practice film with browser audio muted. Close browsers and stop task-owned servers when finished.
 
 A screenshot proves appearance. Browser measurements prove the checked layout. A successful build proves neither playback nor the export.

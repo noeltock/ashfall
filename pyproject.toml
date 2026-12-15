@@ -23,13 +23,18 @@ packages = ["src/ashfall"]
 
 [tool.hatch.build.targets.wheel.force-include]
 app = "ashfall/app"
-practice = "ashfall/practice"
+"practice/checksums.json" = "ashfall/practice/checksums.json"
+"practice/shelter.mp4" = "ashfall/practice/shelter.mp4"
+"practice/grass.mp4" = "ashfall/practice/grass.mp4"
+"practice/ring.mp4" = "ashfall/practice/ring.mp4"
+"practice/courtyard.mp4" = "ashfall/practice/courtyard.mp4"
 knowledge = "ashfall/knowledge"
 "docs/AGENT-CLI.md" = "ashfall/docs/AGENT-CLI.md"
 
 [tool.hatch.build.targets.sdist]
 include = [
-  "/src/ashfall", "/app", "/practice", "/tests", "/docs", "/scripts", "/knowledge",
+  "/src/ashfall", "/app", "/tests", "/docs", "/scripts", "/knowledge",
+  "/practice/checksums.json", "/practice/shelter.mp4", "/practice/grass.mp4", "/practice/ring.mp4", "/practice/courtyard.mp4",
   "/FIELD.md", "/examples", "/desktop", "/AGENTS.md", "/CONTRIBUTING.md", "/SECURITY.md", "/requirements*.txt",
   "/package.json", "/package-lock.json", "/vite.config.js", "/uv.lock"
 ]
