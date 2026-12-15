@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../shared/shell.css">
+  <link rel="stylesheet" href="./studio.css">
+  <title>Ashfall</title>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <div class="app" id="studio">
+    <aside class="sidebar" aria-label="Studio navigation"></aside>
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-button" id="sidebar" aria-label="Toggle sidebar"></button>
+        <nav class="crumbs"></nav>
+        <div class="actions">
+          <span role="status" id="saving" class="saving"></span>
+          <span id="job"></span>
+          <button class="button" id="import">Import</button>
+        </div>
+      </header>
+      <section id="notice" role="alert" hidden></section>
+      <section class="desk"><div class="state">Opening your workspace…</div></section>
+    </main>
+  </div>
+  <dialog id="sheet"></dialog>
+  <script type="module" src="./studio.js"></script>
+</body>
+</html>

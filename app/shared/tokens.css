@@ -1,0 +1,100 @@
+/* One spacing scale, one type scale, one palette for every page. */
+:root {
+  color-scheme: dark;
+  --frame: #17191c;
+  --surface: #1f2226;
+  --surface-2: #262a2f;
+  --hover: #2e3238;
+  /* Buttons (shadcn-style): filled, not outlined. */
+  --button: #30353c;
+  --button-hover: #3a4048;
+  --button-edge: #474d56;
+  /* Depth for controls only (after shadcn/ui's shadow-xs, stronger on a dark page): a lit top edge and a short drop.
+     Panels stay flat. */
+  --depth: inset 0 1px 0 #ffffff14, 0 1px 2px #00000080, 0 1px 1px #0000004d;
+  --depth-primary: inset 0 1px 0 #ffffff47, inset 0 -1px 0 #0000002e, 0 1px 2px #00000080, 0 2px 6px -2px #ff6b1a66;
+  --depth-pressed: inset 0 1px 2px #00000066;
+  --ink: #eef0f2;
+  --ink-2: #d0d4d9;
+  --muted: #a1a8b1;
+  --line: #33383f;
+  --line-strong: #454b54;
+  --accent: #ff6b1a;
+  --accent-ink: #120700;
+  --accent-soft: #ff6b1a29;
+  /* Highlights: a cyan opposite the orange (hue 192 against 21, the same strength), so a highlight
+     never reads as the playhead. Used for highlights only: blocks, handles, the selected stretch, the highlight list. */
+  --highlight: #19c9f5;
+  --highlight-soft: #19c9f52e;
+  --highlight-ink: #031b22;
+  --danger: #ff5c4d;
+  --danger-soft: #ff5c4d24;
+  --shade: #00000033; /* a key inside a button: a shade of the button */
+  --video: #000;
+  /* Over a picture (subtitles, title cards, safe-area bands): white type on a dark scrim, the same on every player. */
+  --on-video: #fff;
+  --on-video-2: #e6e6e6;
+  --scrim: #0009;
+  --scrim-strong: #000c;
+  /* A Talk's end card (the render draws the same colours). */
+  --card: #101214;
+  --card-ink-2: #aaacb0;
+  /* Waveforms: one grey for audio everywhere, a darker one for what is left out, a lighter one for what is kept. */
+  --wave: #5d6670;
+  --wave-dim: #3a4048;
+  --wave-hi: #9aa1aa;
+  /* No lifted shadows: panels are flat surfaces with a border. Rings around tiles are borders, drawn with --ring and --ring-here. */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --text-xs: 13px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  /* Subtitles over the Studio's player. */
+  --text-caption: 18px;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Control heights (docs/DESIGN.md): compact inside panels, default on a page, tall for bars. */
+  --control-sm: 28px;
+  --control: 36px;
+  --control-lg: 40px;
+  --ring: inset 0 0 0 1px var(--line);
+  --ring-here: 0 0 0 2px var(--accent);
+
+  /* Layout rhythm (docs/DESIGN.md, "Layout"): one value each, used by every page. */
+  --page-pad: var(--space-6);    /* the inset of every page, top and sides */
+  --panel-pad: var(--space-5);   /* inside every panel */
+  --panel-pad-sm: var(--space-4); /* inside panels on a work screen (Inbox, Studio, cut page), where room is short */
+  --gap: var(--space-4);         /* between panels, cards and tiles in any grid */
+  --gap-sm: var(--space-2);      /* between controls in a row */
+  --section-gap: var(--space-6); /* between the sections of a page */
+  --row: 56px;                   /* a list row with a thumbnail */
+  --row-sm: 40px;                /* a text-only list row */
+  /* Work screens (Inbox, Studio, cut page): one geometry. */
+  --work-pad: var(--space-4);    /* the outer inset of the player, panels and timeline */
+  --lane-gutter: 120px;          /* the timeline's label column */
+  --lane: 48px;                  /* a picture or sound lane */
+  --lane-sm: 32px;               /* a marker lane (highlights, voices, subtitles) */
+  --ruler: 28px;
+  --hints: 36px;                 /* the key-hint bar under a work screen */
+  --disabled: 0.45;
+
+  --page-width: 1760px; /* pages sit left, at the same inset as the title, and use the width up to this */
+  --sidebar: 256px;
+  --bar: 56px;
+  --sans: "Geist Variable", system-ui, sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, monospace;
+}

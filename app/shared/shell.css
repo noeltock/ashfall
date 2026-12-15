@@ -1,0 +1,563 @@
+@import "./tokens.css";
+@import "./components.css";
+
+* {
+  box-sizing: border-box;
+}
+/* Scrollbars, everywhere: thin, the page's own colour, shown while the pointer is over what scrolls. */
+:where(*) {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+:where(*):hover {
+  scrollbar-color: var(--line-strong) transparent;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  font: var(--text-md) / 1.5 var(--sans);
+  color: var(--ink);
+  background: var(--frame);
+  min-width: 1100px;
+  overflow: hidden;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  height: 100dvh;
+}
+/* Closed, the sidebar is a rail of icons (the Studio and the Inbox start that way): the same app frame on every page. */
+.app.sidebar-closed {
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+.sidebar-closed .brand {
+  padding: 0;
+  justify-content: center;
+}
+.sidebar-closed .nav {
+  padding: 0 var(--space-2) var(--space-4);
+}
+.sidebar-closed .nav a {
+  justify-content: center;
+  padding: 0;
+}
+.sidebar-closed .nav :is(.label, .count),
+.sidebar-closed .nav a.sub,
+.sidebar-closed .brand .label {
+  display: none;
+}
+.brand {
+  gap: var(--space-3);
+}
+.brand .mark {
+  display: grid;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  box-shadow: var(--depth-primary);
+  color: var(--accent-ink);
+  place-items: center;
+}
+.sidebar-closed .brand .mark {
+  width: var(--control);
+  height: var(--control);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.brand {
+  color: var(--ink);
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-5);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.nav {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 0 var(--space-3) var(--space-4);
+  overflow-y: auto;
+  /* Only if the window is too short for the list: a thin bar that shows on hover. */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.nav:hover {
+  scrollbar-color: var(--line-strong) transparent;
+}
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--control);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+.nav a svg {
+  flex: none;
+  color: var(--muted);
+}
+.nav a:hover {
+  background: var(--hover);
+}
+.nav a[aria-current="page"] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.nav a[aria-current="page"] svg {
+  color: var(--ink);
+}
+.nav .count {
+  margin-left: auto;
+}
+
+.main {
+  margin: var(--space-2) var(--space-2) var(--space-2) 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.sidebar-closed .main {
+  margin-left: 0;
+}
+.topbar {
+  flex: none;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-5) 0 var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.crumbs a:hover {
+  color: var(--ink);
+}
+.crumbs > :last-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+.crumbs .sep {
+  color: var(--line-strong);
+}
+.icon-button {
+  width: var(--control);
+  height: var(--control);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.icon-button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.topbar .actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--space-2);
+}
+/* Buttons (docs/DESIGN.md, "Buttons"; after shadcn/ui): filled shapes with a medium-weight label.
+   .button          secondary, the default: a filled grey
+   .button.primary  the one main action of an area: the accent
+   .button.ghost    quiet: no fill until hovered
+   .button.danger   a destructive or "never" action when it is on
+   .button.sm       28 px, inside dense panels */
+.button {
+  height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--button);
+  box-shadow: var(--depth);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.12s, box-shadow 0.12s, transform 0.06s;
+}
+.button:hover {
+  background: var(--button-hover);
+  color: var(--ink);
+}
+.button:active {
+  box-shadow: var(--depth-pressed);
+  transform: translateY(1px);
+}
+.button svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: calc(-1 * var(--space-1));
+}
+.button svg:last-child:not(:first-child) {
+  margin-left: 0;
+  margin-right: calc(-1 * var(--space-1));
+}
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: var(--depth-primary);
+  color: var(--accent-ink);
+}
+.button.primary:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+.button.primary:active {
+  box-shadow: var(--depth-pressed);
+}
+/* A toggle that is on (Loop, Follow): pressed in. */
+.button[aria-pressed="true"]:not(.danger) {
+  border-color: var(--line);
+  background: var(--frame);
+  box-shadow: var(--depth-pressed);
+  color: var(--ink);
+}
+.button.ghost {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-2);
+}
+.button.ghost:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.button.danger,
+.button[aria-pressed="true"].danger {
+  border-color: transparent;
+  background: var(--danger-soft);
+  box-shadow: none;
+  color: var(--danger);
+}
+.button.sm {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+}
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: var(--disabled);
+  cursor: default;
+  pointer-events: none;
+}
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.clip-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.clip-nav [aria-disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+.nav a.sub {
+  padding-left: var(--space-7);
+}
+
+/* Panel: the app's one container (docs/DESIGN.md, "Components"). A flat framed surface (border, no shadow) and a 40 px
+   header; the cut pages' .cpanel is the same thing. Use it where areas of a page sit side by side. */
+.panel,
+.cpanel {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  min-width: 0;
+  overflow: hidden;
+}
+.panel-h,
+.cpanel-h {
+  height: var(--control-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border-bottom: 1px solid var(--line);
+  background: var(--hover);
+}
+.panel-h h2,
+.cpanel-h h2 {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+.panel-h .meta {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.panel-b {
+  padding: var(--panel-pad);
+}
+/* A panel's footer: its main action, always in view while the body scrolls. */
+.panel-f,
+.cpanel-f {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap-sm);
+  padding: var(--space-3) var(--panel-pad-sm);
+  border-top: 1px solid var(--line);
+}
+/* Facts: a label over a value, in a grid (docs/DESIGN.md, "Controls and facts"). */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: var(--space-4) var(--space-3);
+}
+.fact .k {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  margin-bottom: var(--space-1);
+}
+.fact .v {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-lg);
+  color: var(--ink);
+}
+.fact .v.quiet {
+  color: var(--muted);
+}
+
+/* Page structure, the same on every page (docs/DESIGN.md, "Components"). */
+.page-head {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+.page-head h1 {
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.lede {
+  font-size: var(--text-lg);
+  color: var(--muted);
+}
+.meta {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+h2 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+h3 {
+  font-size: var(--text-md);
+  font-weight: 600;
+  margin: 0 0 var(--space-2);
+}
+/* A list's group heading (a month, a tier): a hairline under it, the rows follow. */
+.month h2,
+.group h2 {
+  padding-bottom: var(--space-3);
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+.empty {
+  padding: var(--space-6) 0;
+  color: var(--muted);
+}
+
+/* Joined buttons: a choice among two or three. 32 px on a page, 24 px inside a panel. */
+/* Joined choices (two to five options, a filter or a mode): a tab track after shadcn/ui's Tabs. The track is sunk into
+   the surface; the chosen option is a raised filled pill. */
+.seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--control);
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--frame);
+  flex: none;
+}
+.segb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-width: var(--control-sm);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.segb:hover {
+  color: var(--ink);
+}
+.segb[aria-pressed="true"],
+.segb[aria-selected="true"],
+.segb.on {
+  background: var(--button);
+  box-shadow: var(--depth);
+  color: var(--ink);
+}
+.seg {
+  box-shadow: var(--depth-pressed); /* the track is sunk, the chosen pill raised */
+}
+:is(.panel, .cpanel) .seg {
+  height: var(--control-sm);
+  padding: 2px;
+}
+:is(.panel, .cpanel) .segb {
+  padding: 0 var(--space-2);
+}
+
+
+/* Keys: one look for a keyboard key everywhere, in a button, a hint row or a sentence (docs/DESIGN.md, "Keys"). */
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  font: 600 var(--text-xs) / 1 var(--mono);
+  color: var(--accent); /* keys read as keys: a subtle orange, apart from icons and text */
+}
+/* A key inside a button is a quiet hint after the label, not a second box (after shadcn/ui's Kbd in a Button). */
+/* A key inside a button: the orange key letter after the label, no box of its own. */
+:is(.button, .segb) kbd {
+  min-width: 0;
+  height: auto;
+  margin-left: var(--space-1);
+  padding: 0;
+  background: none;
+  font: 600 var(--text-xs) / 1 var(--mono);
+  color: var(--accent);
+}
+.button.primary kbd {
+  color: var(--accent-ink);
+  opacity: 0.6;
+}
+/* A tag: a one-word state beside a title or a value ("Draft", "Suggested"). Never italic. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-xs);
+  background: var(--hover);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+/* No italics anywhere: a draft is marked with a tag, not a slant. */
+em,
+i,
+cite {
+  font-style: normal;
+}
+/* The sidebar's foot: pages about the app itself (the style guide). */
+.nav.nav-foot {
+  flex: none;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+/* Fields (shadcn/ui's Input): sunk into the surface, a 1 px border, the accent ring on focus. Zero specificity, so a
+   page's own field rules still win. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+  min-height: var(--control);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--frame);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+:where(textarea) {
+  padding: var(--space-2) var(--space-3);
+  line-height: 1.5;
+  resize: vertical;
+}
+:where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: transparent;
+}
+:where(input, textarea)::placeholder {
+  color: var(--muted);
+}

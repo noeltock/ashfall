@@ -1,0 +1,158 @@
+import { $, act, clock, empty, esc, field, heading, link, mmss, options, panel, path, preview, row, scenes, thumb, tool } from "./ui.js";
+import { cutaway } from "./speech.js";
+import { bestRange, dayOf, duration, length, resolve, select, shotAt } from "./library.js";
+
+const frameOptions = ["16:9", "4:5", "9:16", "1:1"];
+const tabs = ["Script", "Storyboard", "Cut"];
+const movieTabs = c => `<div class="seg">${tabs.map(name =>
+  `<button class="segb" data-act="tab" data-id="${name}" aria-pressed="${c.mode === name}">${name}</button>`).join("")}</div>`;
+
+function finder(c, query, all = false) {
+  const selected = c.selects.scenes;
+  const matched = query && !all ? c.lib.suggestions(query, c.doc.scenes, selected).map(m => m.shot) : c.lib.search(query);
+  const found = matched;
+  if (!matched.length && !all && query) {
+    c.matches = [];
+    return empty("No close match", "Search for a different phrase or browse your selects.", act("Browse footage", "browseShots", "", "sm"));
+  }
+  c.matches = found.slice(0, 60).map(s => {
+    const kept = selected.find(t => t.shot === s.id && resolve(c.lib, t));
+    return kept ? { ...kept } : bestRange(s, query, c.settings.shotLength || 5);
+  });
+  return c.matches.map((t, i) => {
+    const s = resolve(c.lib, t);
+    return row(s, "audition", i, i === c.candidate, s.title,
+      [selected.some(p => p.shot === t.shot) ? "Selects" : s.kind, s.place, clock(t.in)].filter(Boolean).join(" · "), mmss(duration(t)));
+  }).join("") || empty("No matching shots", "Try a different phrase or import more footage.");
+}
+
+export function findShots(c) {
+  const line = c.doc.kind === "film" ? c.doc.scenes[c.index]?.line : "";
+  const text = c.queryShots ?? (line || c.doc.brief || c.doc.title);
+  return panel(c.doc.kind === "note" ? "Related footage" : "Find a shot",
+    `<div class="finder"><input type="search" aria-label="Find a shot" id="find" value="${esc(c.queryShots ?? "")}" placeholder="${line ? "Matching this line" : "Search the library"}">
+      ${act("Selects", "findSelects", "", "sm")}</div><div class="rail short" id="candidates">${finder(c, text, c.queryShots != null)}</div>`,
+    c.lib.messages.size ? act("Related chat", "related", "", "sm") : "", false);
+}
+
+export function updateMatches(c) {
+  const box = $("#candidates");
+  if (!box) return;
+  if (c.queryShots === null) {
+    c.matches = c.selects.scenes.filter(t => resolve(c.lib, t)).map(t => ({ ...t }));
+    box.innerHTML = scenes(c.lib, c.matches, "audition", c.candidate) || empty("No selects yet", "Keep a range in the library first.");
+  } else {
+    const text = c.queryShots ?? ((c.doc.kind === "film" && c.doc.scenes[c.index]?.line) || c.doc.brief || c.doc.title);
+    box.innerHTML = finder(c, text, c.queryShots != null);
+  }
+}
+
+export function monitor(c) {
+  const s = c.trial || c.doc.scenes[c.index];
+  const shot = shotAt(c.lib, s, s?.in);
+  const movie = c.doc.kind === "film";
+  const here = c.doc.scenes[c.index];
+  const over = movie && cutaway(here, c.trial, shot);
+  const buttons = c.trial ? `<div class="cluster">${act("Cancel", "cancelTrial", "", "sm") +
+    (movie && c.doc.scenes.length ? act("Replace", "replace", "", "sm push") : "") +
+    (over ? act("Keep voice", "cover", "", "primary sm") : "") +
+    act(movie ? "Add as shot" : "Attach to idea", "appendTrial", "", movie && c.doc.scenes.length ? "sm" : "primary sm push")}</div>` : "";
+  const details = shot ? `<div class="cluster"><span class="grow row-title" title="${esc(shot.title)}">${esc(shot.title)}</span>
+    ${act("Play range", "range", "", "sm", "play")}</div>
+    <div class="cluster"><span class="mono">${clock(s.in)} – ${clock(s.out)}</span>
+      ${link("Source ↗", path("library", { shot: shot.id }), "plain push")}${link("Field log ↗", path("log", { date: dayOf(shot), shot: shot.id }), "plain")}</div>` : "";
+  return `<div class="stack">${shot ? preview(shot, s, movie ? c.doc.ratio : "") :
+    empty(s?.shot ? "Source unavailable" : "Choose a picture", s?.shot ? "Your trim is saved. Reconnect the source or choose another shot." : "Select a suggestion below to see how it fits.")}
+    ${details}${buttons}${over ? '<p class="meta">Choose “Keep voice” to put this picture over the original audio for the length of the line.</p>' : ""}
+    ${s?.voice ? `<div class="cluster"><span class="grow meta">Voice · ${esc(s.voice.label)} · ${clock(s.voice.in)}</span>${act("Back to speaker", "uncover", "", "sm")}</div>` : ""}</div>`;
+}
+
+function script(c) {
+  return panel("Script", c.doc.scenes.map((s, i) => `<div class="script-line ${i === c.index ? "active" : ""}" data-line="${i}">
+    <button class="shot-link" data-act="line" data-id="${i}" aria-label="Preview line ${i + 1}">${thumb(shotAt(c.lib, s))}
+      <span class="mono">${s.shot ? mmss(duration(s)) : "+ Shot"}</span></button>
+    <textarea rows="3" aria-label="Line ${i + 1}" data-script="${i}" placeholder="What do we hear or see?">${esc(s.line)}</textarea></div>`).join("") +
+    `<div class="panel-f cluster">${act("Add line", "addLine", "", "sm", "plus")}${act("Paste script", "pasteScript", "", "sm")}
+    ${act("Download script", "scriptFile", "", "sm ghost push")}</div>`,
+    (c.pictures?.installed && c.pictures.sources.length ? act("Match frames", "visuals", "", "sm") : "") +
+    (c.doc.speaker ? act("Suggest cutaways", "cutaways", "", "sm") : "") +
+      (!c.doc.speaker || c.doc.scenes.some(s => !s.shot) ? act("Suggest pictures", "suggest", "", "sm") : ""), false);
+}
+
+function board(c) {
+  return `<div class="grid board" data-min="200">${c.doc.scenes.map((s, i) =>
+    `<button class="tile ${i === c.index ? "active" : ""}" data-act="line" data-id="${i}"><div class="tile-picture">${thumb(shotAt(c.lib, s))}</div>
+    <span class="row-meta">${i + 1} · ${s.shot ? clock(duration(s)) : "Needs a picture"}</span>
+    <span class="copy">${esc(s.line || s.label || "Untitled")}</span></button>`).join("")}</div>`;
+}
+
+export function controls(c) {
+  const here = c.doc.scenes[c.index];
+  if (!here) return c.undo?.id === c.doc.id ? act("Undo removal", "undo", "", "sm") : "";
+  const id = c.index;
+  return `<div class="cluster" id="move-shot">
+    ${id ? tool("Move earlier", "earlier", id, "left") : ""}
+    <span class="mono">${id + 1} / ${c.doc.scenes.length}</span>
+    ${id < c.doc.scenes.length - 1 ? tool("Move later", "later", id, "right") : ""}
+    ${here.shot && c.doc.kind === "film" ? act(here.locked ? "Unlock" : "Lock", "lock", id, "sm") : ""}
+    ${act("Duplicate", "duplicate", id, "ghost sm")}
+    ${id && c.doc.kind === "film" && here.shot ? act("Try as opening", "opening", id, "sm") : ""}
+    ${act("Remove", "remove", id, "ghost sm push")}
+    ${c.undo?.id === c.doc.id ? act("Undo", "undo", "", "sm") : ""}
+  </div>`;
+}
+
+function trim(c) {
+  const s = c.doc.scenes[c.index];
+  if (!s?.shot) return empty("This line needs a picture", "You can keep writing while you look for one.", act("Find a shot", "tab", "Script"));
+  const option = (key, label) => `<label class="check"><input type="checkbox" data-scene="${key}" ${s[key] ? "checked" : ""}>${label}</label>`;
+  const edge = (key, label) => `<label class="field"><span class="field-label">${label} · seconds</span>
+    <div class="cluster"><input class="grow" type="number" min="0" step="0.05" data-scene="${key}" value="${s[key]}">
+    ${act("Set here", "setEdge", key, "sm")}</div></label>`;
+  return panel("Shot " + (c.index + 1), `<div class="double">${edge("in", "In")}${edge("out", "Out")}</div>
+    ${s.basis ? `<p class="meta">${esc(s.basis)}${s.anchor ? " · “" + esc(s.anchor) + "”" : ""}${s.approximate ? " · Approximate match" : ""}</p>` : ""}
+    ${s.voice ? '<p class="meta">Move either edge to slide the picture under the same words.</p>' : ""}
+    <div class="cluster"><select aria-label="Aspect ratio" data-edit="ratio">${options(frameOptions, c.doc.ratio)}</select>
+    <select data-scene="fit" aria-label="Framing">${options([["fit", "Fit"], ["fill", "Fill"]], s.fit || "fit")}</select>
+    ${s.fit === "fill" ? `<input class="grow" aria-label="Crop position" data-scene="crop" type="range" min="0" max="1" step="0.01" value="${s.crop ?? 0.5}">` : ""}
+    ${option("mute", "Mute")}${option("clean", "Clean sound")}</div>
+    <div class="double">${field("Title", "scene.title", s.title, 2)}${field("Caption", "scene.caption", s.caption, 2)}</div>
+    ${s.cues?.length ? `<details><summary>Timed captions · draft (${s.cues.length})</summary>
+      <p class="meta">${s.cueSource !== (s.voice || s).source ? "These cues belong to the previous recording and are hidden." :
+        "A scene caption replaces these cues until you clear it."}</p>
+      ${s.cues.map(([a,b,t],i) => field(clock(a) + " – " + clock(b), "cue." + i, t)).join("")}</details>` : ""}
+    <div class="cluster">${act("Use script line", "captionLine", "", "sm")}${act("Split at playhead", "split", "", "sm")}
+    ${act("Replace shot", "tab", "Script", "sm ghost push")}</div>`, clock(duration(s)));
+}
+
+export function editor(c) {
+  const { doc, lib } = c;
+  c.index = Math.min(Math.max(0, c.index), Math.max(0, doc.scenes.length - 1));
+  if (doc.kind === "note") {
+    return heading("Notebook", act("Earlier edits", "earlierPage", "", "sm") + link("All ideas", "#notebook") + (doc.scenes.some(s => s.shot) ? link("Plan first cuts", path("discover", {story:doc.id})) : "") + act("Make a film", "makeFilm", "", "primary", "film")) +
+      `<div class="split equal"><div class="stack">${panel("Idea", field("Title", "title", doc.title, 0, "What caught your attention?") +
+        field("Notes", "brief", doc.brief, 6, "Write down a question, a quote or a possible ending…") +
+        (doc.message ? link("Back to field notes →", path("log", { date: doc.date }), "plain") : ""))}
+        ${doc.scenes[c.index]?.shot ? `<div class="double">
+        <label class="field">Role in the story<select data-scene="beat">${options([["","From the order"],["Hook","Opening"],["Scene","Scene"],["Turn","Turn"],["Ending","Ending"]], doc.scenes[c.index].beat || "")}</select></label>
+        ${field("On-screen line", "scene.line", doc.scenes[c.index].line, 0, "Optional")}</div>` : ""}
+        ${doc.scenes.length ? panel("Attached shots", scenes(lib, doc.scenes, "line", c.index), mmss(length(doc.scenes)), false) + controls(c) : ""}
+      </div><div class="stack pin-top"><div id="monitor">${monitor(c)}</div>${findShots(c)}</div></div>`;
+  }
+  const header = heading(doc.title || "Untitled film", movieTabs(c) + `<select aria-label="Export size" title="Export size" data-edit="quality">${options([["preview","720"],["full","1080"]], doc.quality)}</select>` + act("Export", "export", "", "primary"),
+    [doc.type, doc.draftSpeech && "Draft captions", mmss(length(doc.scenes)), doc.scenes.filter(s => !s.shot).length ? doc.scenes.filter(s => !s.shot).length + " without footage" : ""].filter(Boolean).join(" · "));
+  const foot = `<div class="cluster">${act("Edit brief", "brief", "", "sm")}${act("Duplicate film", "clone", "", "sm")}
+    ${act(doc.bed ? "Edit music" : "Music", "music", "", "sm")}
+    ${doc.scenes.some(s => s.line) ? act(doc.speaker ? "Fit new take" : "Fit narration", "narrate", "", "sm") : ""}
+    ${doc.scenes.some(s => s.shot) && !doc.scenes.some(s => s.voice || s.clean) ? act("Make another cut", "recut", "", "sm") : ""}
+    ${act("Earlier edits", "earlierPage", "", "sm")}${act("Download files", "handoff", "", "sm")}${link("All films →", "#films", "plain push")}</div>`;
+  if (c.mode === "Cut") {
+    return header + `<div class="split equal"><div class="stack pin-top"><div id="monitor">${monitor(c)}</div>
+      ${trim(c)}</div><div class="stack">
+      ${panel("Sequence", `<div class="rail">${scenes(lib, doc.scenes, "line", c.index)}</div>`, act("Review cut", "reviewCut", "", "sm") + " " + act("Play cut", "playCut", "", "sm", "play"), false)}
+      ${doc.alignment ? `<p class="meta">${doc.alignment.matched} of ${doc.alignment.total} phrases matched · ${doc.scenes.filter(s => s.voice).length} cutaways${doc.voiceover && doc.scenes.some(s => !s.voice) ? " · " + doc.scenes.filter(s => !s.voice).length + " still need pictures" : ""}${doc.pictureSearchFailed ? " · Picture search unavailable" : ""}</p>` : ""}
+      ${controls(c)}${foot}</div></div>`;
+  }
+  return header + `<div class="split equal"><div class="stack">${c.mode === "Script" ? script(c) : board(c)}
+    ${controls(c)}${foot}</div><div class="stack pin-top"><div id="monitor">${monitor(c)}</div>${findShots(c)}</div></div>`;
+}
