@@ -50,7 +50,8 @@ def main():
     parser.add_argument('--dry-run', action='store_true', help='List the import scope without writing files')
     parser.add_argument('--check', action='store_true', help='Check local tools and exit without opening a workspace')
     parser.add_argument('--workspace', type=Path, help='Folder to open or create')
-    parser.add_argument('--port', type=int, default=8779)
+    parser.add_argument('--port', type=int, help='Local port (8779 by default, a free port with --browser)')
+    parser.add_argument('--browser', action='store_true', help='Open the studio in your default browser')
     parser.add_argument('--import-media', type=Path, action='append', default=[], metavar='FILE_OR_FOLDER')
     parser.add_argument('--chat', type=Path, action='append', default=[], help='Telegram JSON or a list of dated messages')
     parser.add_argument('--whisper-model', type=Path, help='Local whisper.cpp model for speech drafts')
@@ -68,6 +69,8 @@ def main():
         args.prepare_only = True
         if not args.import_media and not args.chat:
             parser.error('Choose --import-media or --chat.')
+    if args.port is None:
+        args.port = 0 if args.browser else 8779
     if not 0 <= args.port <= 65535:
         parser.error('Choose a port between 0 and 65535.')
     if args.workspace is None:
@@ -143,6 +146,10 @@ def open_project(args, summary, files, chats):
         return int(not summary['ok'])
     with StudioServer(Studio(work), args.port) as server:
         print(f'{server.url} · {work.root}', flush=True)
+        if args.browser:
+            import webbrowser
+            from threading import Thread
+            Thread(target=webbrowser.open, args=(server.url,), daemon=True).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:
