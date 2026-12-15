@@ -29,6 +29,6 @@ knowledge = "ashfall/knowledge"
 [tool.hatch.build.targets.sdist]
 include = [
   "/src/ashfall", "/app", "/tests", "/docs", "/scripts", "/knowledge",
-  "/FIELD.md", "/desktop", "/AGENTS.md", "/CONTRIBUTING.md", "/SECURITY.md", "/requirements*.txt",
+  "/FIELD.md", "/examples", "/desktop", "/AGENTS.md", "/CONTRIBUTING.md", "/SECURITY.md", "/requirements*.txt",
   "/package.json", "/package-lock.json", "/vite.config.js", "/uv.lock"
 ]

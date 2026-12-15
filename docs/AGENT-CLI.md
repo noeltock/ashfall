@@ -17,7 +17,7 @@ ashfall inspect-export --workspace ./practice --id EXPORT_ID
 
 ## Try a different opening
 
-Run `ashfall guide` to read this page from an installed copy. For a first exercise, run `ashfall demo --prepare-only --workspace ./practice` and then:
+Run `ashfall guide` to read this page from an installed copy. For a first exercise, run `ashfall demo --prepare-only --workspace ./practice` and then try this command.
 
 ```sh
 ashfall draft --workspace ./practice --id sample_film --rev 1 --opening 3 --title 'Start on shore'
