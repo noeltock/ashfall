@@ -1,5 +1,5 @@
 import { describeMotion } from "./motion.js";
-import { $, act, clock, countLabel, date, empty, esc, field, heading, icon, link, mmss, options, panel, path, preview, row, saved, tile } from "./ui.js";
+import { $, act, clock, countLabel, date, empty, esc, field, heading, icon, link, mmss, options, panel, path, preview, row, saved, sceneFrame, tile } from "./ui.js";
 import { dayOf, duration, length, ref, resolve, select } from "./library.js";
 
 const shotsByStory = (c, f) => f.shots.map(id => c.lib.shots.get(id)).filter(Boolean);
@@ -11,6 +11,17 @@ const archiveTile = (c, f) => tile(shotsByStory(c, f)[0], f.title, path("films",
 const grid = (html, width = 200) => `<div class="grid" data-min="${width}">${html}</div>`;
 const section = (title, content, extra = "") =>
   `<section class="stack"><div class="section-h"><h2>${esc(title)}</h2><span class="push">${extra}</span></div>${content}</section>`;
+
+function featuredFilm(c, film) {
+  const pictures = film.scenes.filter(s => resolve(c.lib, s)?.poster).slice(0, 3);
+  if (pictures.length < 2) return "";
+  return `<a class="feature-film" href="${esc(path("films", { id: film.id }))}">
+    <span class="feature-frames">${pictures.map(s => sceneFrame(c.lib, s, film.ratio)).join("")}</span>
+    <span class="feature-copy"><strong>${esc(film.title || "Untitled film")}</strong>
+      <span class="row-meta">${[countLabel(film.scenes.length, "shot"), clock(length(film.scenes)), esc(film.ratio)].filter(Boolean).join(" · ")}</span>
+      ${film.brief ? `<span class="copy">${esc(film.brief)}</span>` : ""}
+      <span class="plain">Open film →</span></span></a>`;
+}
 
 export function home(c) {
   const { store, lib } = c;
@@ -27,8 +38,9 @@ export function home(c) {
     return head + panel("Get started", empty("What are you working on?", "Bring in footage, a voice memo or a chat export. You can also start with a blank script.",
       act("Import files", "import", "", "primary") + act("Start a script", "newFilm")));
   const compact = docs.length + working.length <= 1 && days.length <= 1;
-  const work = recent ? section("Continue editing", grid(recent), link("All films →", "#films", "plain")) : "";
-  const diary = latest ? section("Recent days", grid(latest), link("Field log →", "#log", "plain")) : "";
+  const feature = !compact && docs.length === 1 && !working.length && featuredFilm(c, docs[0]);
+  const work = recent ? section("Continue editing", feature || grid(recent), link("All films →", "#films", "plain")) : "";
+  const diary = latest ? section("Recent days", feature ? `<div class="grid recent-days">${latest}</div>` : grid(latest), link("Field log →", "#log", "plain")) : "";
   return head + (compact && work && diary ? `<div class="double compact">${work}${diary}</div>` : work + diary) +
     `<div class="double"><div class="stack">${panel("Notebook", notes.length ? notes.slice(0, 4).map(n =>
       row(cover(c, n), "openNote", n.id, false, n.title || "Untitled idea", n.brief || saved(n), countLabel(n.scenes.length, "shot"))).join("") :

@@ -1,4 +1,4 @@
-import { $, act, clock, empty, esc, field, heading, link, options, panel, path, preview, row, scenes, thumb, tool } from "./ui.js";
+import { $, act, clock, empty, esc, field, heading, link, options, panel, path, preview, row, sceneFrame, scenes, thumb, tool } from "./ui.js";
 import { cutaway } from "./speech.js";
 import { bestRange, dayOf, duration, length, resolve, select, shotAt } from "./library.js";
 
@@ -80,8 +80,8 @@ function script(c) {
 }
 
 function board(c) {
-  return `<div class="grid board" data-min="200">${c.doc.scenes.map((s, i) =>
-    `<button class="tile ${i === c.index ? "active" : ""}" data-act="line" data-id="${i}"><div class="tile-picture">${thumb(shotAt(c.lib, s))}</div>
+  return `<div class="grid board" data-ratio="${esc(c.doc.ratio)}" data-min="200">${c.doc.scenes.map((s, i) =>
+    `<button class="tile ${i === c.index ? "active" : ""}" data-act="line" data-id="${i}">${sceneFrame(c.lib, s, c.doc.ratio)}
     <span class="row-meta">${i + 1} · ${s.shot ? clock(duration(s)) : "Needs a picture"}</span>
     <span class="copy">${esc(s.line || s.label || "Untitled")}</span></button>`).join("")}</div>`;
 }

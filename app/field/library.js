@@ -50,6 +50,8 @@ export function library(data, store) {
   for (const original of data.shots) {
     const anno = notes.get(original.id);
     const item = { ...original };
+    if (Number.isFinite(item.posterAt) && item.posterAt >= item.in && item.posterAt < item.out)
+      item.poster = frameAt(item, item.posterAt);
     if (anno) {
       item.title = anno.title || item.title;
       item.place = anno.place ?? item.place;
@@ -245,7 +247,9 @@ export function frameAt(shot, at) {
 export function shotAt(lib, scene, at) {
   const shot = resolve(lib, scene);
   if (!shot || shot.kind === "Audio" || shot.kind === "Photo") return shot;
+  if (at == null && Number.isFinite(shot.posterAt) && shot.posterAt >= scene.in && shot.posterAt < scene.out)
+    return shot;
   const t = at ?? scene.in + duration(scene) * .4;
   const poster = shot.rec ? shot.stillAt?.(t) || shot.poster : frameAt(shot, t);
-  return { ...shot, poster };
+  return { ...shot, poster, posterY: undefined };
 }

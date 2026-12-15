@@ -31,7 +31,8 @@ export const options = (items, current) => items.map(i => {
   const [value, label] = Array.isArray(i) ? i : [i, i];
   return `<option value="${esc(value)}" ${value === current ? "selected" : ""}>${esc(label)}</option>`;
 }).join("");
-export const thumb = shot => shot?.poster ? `<img loading="lazy" src="${esc(shot.poster)}" alt="">` :
+const focus = shot => Number.isFinite(shot.posterY) ? ` style="object-position:50% ${shot.posterY * 100}%"` : "";
+export const thumb = shot => shot?.poster ? `<img loading="lazy" src="${esc(shot.poster)}" alt=""${focus(shot)}>` :
   `<span class="blank">${icon(shot?.kind === "Audio" ? "voice" : "film")}</span>`;
 export function row(s, action, id, active, label, meta, end) {
   return `<button class="list-row fs-row ${active ? "current" : ""}" data-act="${action}" data-id="${esc(id)}">
@@ -45,13 +46,21 @@ export function scenes(lib, items, action, active) {
 }
 export const tile = (s, label, href, meta = "") => `<a class="tile" href="${esc(href)}"><div class="tile-picture">${thumb(s)}</div>
   <span class="row-title">${esc(label)}</span><span class="row-meta">${esc(meta)}</span></a>`;
+function framing(scene) {
+  const fit = scene?.fit === "fill" ? "cover" : "contain";
+  const pos = Math.max(0, Math.min(1, scene?.crop ?? 0.5)) * 100;
+  return `object-fit:${fit};object-position:${pos}% ${pos}%`;
+}
+export function sceneFrame(lib, scene, ratio) {
+  const shot = shotAt(lib, scene);
+  return `<span class="tile-picture scene-frame" data-ratio="${esc(ratio)}">${shot?.poster ?
+    `<img loading="lazy" src="${esc(shot.poster)}" alt="" style="${framing(scene)}">` : thumb(shot)}</span>`;
+}
 export function preview(shot, scene = null, ratio = "") {
   if (!shot) return empty("No picture yet", "Choose a shot from the library.");
-  const fit = scene?.fit === "fill" ? "cover" : "contain";
-  const pos = (scene?.crop ?? 0.5) * 100;
   return `<div class="viewer ${ratio ? "framed" : ""}"><div class="picture" aria-busy="true" style="--aspect:${esc(ratio.replace(":", "/") || "16/9")}">
     <video playsinline preload="auto" id="player" data-shot="${esc(shot.id)}" data-start="${scene?.in ?? shot.in}"
-      style="object-fit:${fit};object-position:${pos}% ${pos}%"></video>
+      style="${framing(scene)}"></video>
     <span class="overline" data-overlay="title">${esc(scene?.title)}</span>
     <span class="subtitle" data-overlay="caption">${esc(scene?.caption)}</span>
     </div></div><div class="media-info" role="status"></div>`;

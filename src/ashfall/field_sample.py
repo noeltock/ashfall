@@ -31,6 +31,8 @@ def sample(work, *, quiet=False):
                prepared_sha256=checksums[file])
         for file, title, date, place in sources
     ]
+    # Keep the first look and the ring visible in the library and the opening cut.
+    work.add_sources('shots', [dict(shelter, posterAt=1.45, posterY=.31), dict(ring, posterAt=6.85, posterY=.87)])
     work.add_sources('messages', messages([
         {'date': '2025-05-02T11:30', 'from': 'Camera', 'file': yard['file'],
          'text': 'Keep the blue door in frame as they walk past the steps.'},
@@ -49,12 +51,12 @@ def sample(work, *, quiet=False):
     scenes = [
         shot(shelter, .8, 4.6, 'Nari walks up to the camera.'),
         shot(wide, .2, 3.2, 'A wide shot of her rolling in the grass.'),
-        shot(ring, 6, 12, 'The purple ring comes into view. Hold for the look up.'),
+        shot(ring, 6, 12, 'Hold on the ring until Nari looks up.'),
     ]
     work.save({'id': 'sample_note', 'kind': 'note', 'title': 'Which roll tells the story?',
                'brief': 'Compare the two garden clips. In the closer one, what changes when Nari looks up?',
                'date': '2025-06-08', 'scenes': scenes[1:]})
     work.save({'id': 'selects', 'kind': 'selects', 'scenes': [scenes[2]]})
     work.save({'id': 'sample_film', 'kind': 'film', 'title': 'The purple ring', 'ratio': '4:5',
-               'brief': 'Start at the shelter and end on the grass. Try the last six seconds as an opening in a copy.',
+               'brief': 'What changes if we meet Nari in the grass first? Try the last shot as the opening in a copy.',
                'scenes': scenes})

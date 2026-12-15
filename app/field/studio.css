@@ -207,6 +207,21 @@
 .shot-link :is(img, .blank) { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--radius-xs); }
 .finder { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3); }
 .finder input { flex: 1; min-width: 0; }
+.feature-film { display: grid; grid-template-columns: 55% 1fr; gap: var(--space-5); align-items: center; }
+.feature-frames { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-1); }
+.feature-copy { min-width: 0; display: grid; gap: var(--space-2); overflow-wrap: anywhere; }
+.feature-copy strong { font-size: var(--text-lg); }
+.feature-copy .copy { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.feature-film:hover .plain { text-decoration: underline; }
+.feature-frames .scene-frame { margin: 0; }
+.desk .grid.recent-days { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(12rem, 21%)), 1fr)); }
+.scene-frame { display: block; background: var(--video); }
+.scene-frame[data-ratio="4:5"] { aspect-ratio: 4/5; }
+.scene-frame[data-ratio="9:16"] { aspect-ratio: 9/16; }
+.scene-frame[data-ratio="1:1"] { aspect-ratio: 1; }
+.desk .grid.board:is([data-ratio="4:5"], [data-ratio="9:16"]) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+}
 .board .tile { align-content: start; }
 .board .tile .copy { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .desk .grid.board { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
