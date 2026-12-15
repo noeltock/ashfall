@@ -48,6 +48,16 @@ export async function loadPlayer(lib, scene, prepare = false, target = $("#playe
   const status = video.closest(".viewer").nextElementSibling;
   const shot = lib.shots.get(video.dataset.shot);
   const voice = resolve(lib, scene?.voice);
+  const picture = video.closest(".picture");
+  picture.classList.remove("unavailable");
+  picture.setAttribute("aria-busy", "true");
+  function unavailable(message) {
+    picture.classList.add("unavailable");
+    picture.setAttribute("aria-busy", "false");
+    status.textContent = message;
+    if (message && video.id === "player")
+      status.insertAdjacentHTML("beforeend", " " + act("Retry preview", "reloadPreview", "", "sm"));
+  }
   try {
     if (shot?.rec || voice?.rec) status.textContent = prepare ? "Preparing a protected preview…" : "Looking for a protected preview…";
     const src = await media(shot, prepare);
@@ -55,22 +65,22 @@ export async function loadPlayer(lib, scene, prepare = false, target = $("#playe
     if (!video.isConnected) return;
     if (!src || (scene?.voice && !scene.mute && !sound)) {
       video.controls = false;
+      unavailable("");
       status.innerHTML = `<div class="cluster">${act("Prepare preview", "prepare", "", "sm")} <span class="meta">This recording needs a protected copy.</span></div>`;
       return false;
     }
     status.replaceChildren();
-    const offline = () => { status.textContent = "Source unavailable. Reconnect the drive or choose another shot."; };
+    const offline = () => unavailable("Source unavailable. Reconnect the drive or choose another shot.");
     video.onerror = offline;
     // A recording's poster can show an entirely different moment. Keep the
     // frame covered until the browser has decoded the selected in point.
-    const picture = video.closest(".picture");
     const start = Number(video.dataset.start);
     const waiting = setTimeout(() => {
       if (video.isConnected && !video.error && picture.ariaBusy === "true")
         status.textContent = "Loading preview…";
     }, 900);
     const reveal = () => {
-      if (video.seeking || video.readyState < 2 || video.currentTime + .05 < start) return;
+      if (picture.classList.contains("unavailable") || video.seeking || video.readyState < 2 || video.currentTime + .05 < start) return;
       clearTimeout(waiting);
       for (const event of ["loadeddata", "seeked", "canplay", "playing"])
         video.removeEventListener(event, reveal);
@@ -100,7 +110,7 @@ export async function loadPlayer(lib, scene, prepare = false, target = $("#playe
     }
     return true;
   } catch (e) {
-    status.textContent = e.message;
+    unavailable(e.message);
     return false;
   }
 }
@@ -199,7 +209,9 @@ export function playCut(c, film = c.doc, start = 0) {
       throw new Error("Preview unavailable for shot " + (index + 1) + ".");
     }
     const v = active.video;
-    v.onerror = () => fail(new Error("The source is offline. Reconnect it to continue."));
+    v.addEventListener("error", () => {
+      if (ticket === generation && sheet.open) fail(new Error("The source is offline. Reconnect it to continue."));
+    }, { once: true });
     if (offset) v.currentTime = active.scene.in + offset;
     if (offset && !playing) v.addEventListener("seeked", tick, { once: true });
     if (index + 1 < items.length) upcoming = prime(index + 1);
@@ -218,6 +230,7 @@ export function playCut(c, film = c.doc, start = 0) {
     const replay = toggle.textContent === "Replay";
     toggle.textContent = "Pause";
     if (replay || !active?.video.src) jump(0).catch(fail);
+    else if (active.video.error) jump(active.index).catch(fail);
     else active.video.play().then(tick).catch(fail);
   }
   toggle.onclick = resume;

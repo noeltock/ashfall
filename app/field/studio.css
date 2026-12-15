@@ -44,7 +44,7 @@
 .desk .muted { color: var(--muted); }
 .desk .copy { color: var(--ink-2); font-size: var(--text-md); white-space: pre-line; }
 .desk .mono { font: var(--text-sm)/1.5 var(--mono); color: var(--muted); }
-.desk .plain { cursor: pointer; color: var(--ink-2); font-weight: 500; }
+.desk .plain { overflow-wrap: anywhere; cursor: pointer; color: var(--ink-2); font-weight: 500; }
 .desk .plain:hover { color: var(--ink); text-decoration: underline; }
 .desk .push, #sheet .push { margin-left: auto; }
 .desk .grow { min-width: 0; flex: 1; }
@@ -106,7 +106,7 @@
   container-type: inline-size;
 }
 .viewer.framed .picture { max-width: calc(49vh * (var(--aspect))); }
-.picture[aria-busy="true"] > * { opacity: 0; }
+.picture.unavailable > *, .picture[aria-busy="true"] > * { opacity: 0; }
 .picture[aria-busy="true"]::after {
   content: "";
   position: absolute;
@@ -140,7 +140,7 @@
 .picture .subtitle { bottom: 12%; }
 #monitor .picture video[controls] ~ .subtitle { bottom: max(12%, 4.5rem); }
 .picture :is(.subtitle,.overline):empty { display: none; }
-.media-info { color: var(--muted); font-size: var(--text-sm); }
+.media-info { overflow-wrap: anywhere; color: var(--muted); font-size: var(--text-sm); }
 #notice { padding: var(--space-2) var(--space-5); background: var(--danger-soft); }
 #sheet {
   width: min(35rem, 85vw);
@@ -152,7 +152,7 @@
   border-radius: var(--radius-lg);
 }
 #sheet::backdrop { background: var(--scrim-strong); }
-#sheet h2 { margin: 0; }
+#sheet h2 { margin: 0; overflow-wrap: anywhere; }
 #sheet .note { overflow-wrap: anywhere; }
 #sheet input:not([type="checkbox"]) { width: 100%; }
 #sheet input[type=file] { padding: var(--space-5); border-style: dashed; }
@@ -251,6 +251,7 @@
 #sheet .take input, #sheet .check input { width: auto; accent-color: var(--accent); }
 #sheet .take input { align-self: start; }
 #sheet.cinema { width: min(80vw, 68rem); max-height: 96vh; }
+#sheet.cinema h2 { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #sheet.cinema .picture { max-height: 69vh; max-width: calc(69vh * (var(--aspect))); }
 #sheet.cinema .viewer { cursor: pointer; }
 #sheet.cinema .stack { grid-template-columns: minmax(0, 1fr); }

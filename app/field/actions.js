@@ -233,6 +233,7 @@ export async function actions(c, action, id, button) {
       }
       await loadPlayer(lib, c.trial || here, true);
       return;
+    case "reloadPreview": return draw();
     case "retry": return store.flush(id);
     case "backup": return download("draft.json", JSON.stringify(store.get(id), null, 2));
     case "fork": {
