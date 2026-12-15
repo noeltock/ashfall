@@ -1,3 +1,4 @@
+import { narrate, editMarkers } from "../app/field/narration.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { scriptLines, pictureChoices } from "../app/field/visuals.js";
@@ -39,4 +40,13 @@ test("questions stay with their reply, respecting edit boundaries and muted sour
   assert.equal(find(source)[0].draft.scenes[0].cues.length,2);
   assert.deepEqual(find({...source,music:true}),[]);
   assert.deepEqual(find({...source,cuts:[3.5]}),[]);
+});
+
+test("a typed caption survives a new take even when it matches the script", () => {
+  const picture = shot("pier");
+  const take = shot("take", [[1, "The lights came on.", 3]]);
+  const scene = {shot: "pier", in: 2, out: 5, line: "The lights came on.", caption: "The lights came on."};
+  const next = narrate(library(picture, take), take, editMarkers({scenes: [scene]}));
+  assert.equal(next.scenes[0].caption, scene.caption);
+  assert.equal(next.scenes[0].voice.shot, take.id);
 });

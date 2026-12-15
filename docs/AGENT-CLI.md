@@ -32,7 +32,7 @@ ashfall project-export --workspace ./practice --id FILM_ID --rev 1 --destination
 ashfall project-import --workspace ./another-workspace --source ./film-copy
 ```
 
-The destination must be new. A version 1 `ashfall-project` folder contains `project.json`, the selected prepared MP4 files and a reference movie if that exact version was already exported. Media entries have unique `id` and `source` identities, a relative `file`, its SHA-256 and selected source metadata. The `document` retains the chosen scene ranges, captions, framing, locks and audio settings. No account or original-source resolver is used.
+The destination must be new. A version 1 `ashfall-project` folder contains `project.json`, the selected prepared MP4 files and a reference movie if that exact version was already exported. Media entries have unique `id` and `source` identities, a relative `file`, its SHA-256 and selected source metadata including available word timings. The `document` retains the chosen scene ranges, captions, framing, locks and audio settings. No account or original-source resolver is used.
 
 Import validates the format, all referenced media, relative paths and checksums before preparing media through the usual importer. Every import creates a new document ID and revision 1. It remaps scene pictures, separate narration, caption source identities, the speaker and the soundtrack. Repeating an import reuses content-addressed prepared media. It preserves the original revision and source workspace. Prepared playback media may be encoded again during transfer, so this is an editable handoff rather than a full-resolution finishing format.
 

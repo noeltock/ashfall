@@ -33,6 +33,7 @@ class AgentCommands(unittest.TestCase):
                             '-threads', '1', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', str(movie)], check=True)
             cls.rows.append(ingest(cls.work, movie))
         cls.rows[2]['kind'] = 'Audio'
+        cls.rows[1]['words'] = [[.2, .5, 'Across'], [.51, .7, 'the'], [.72, 1.4, 'river']]
         cls.rows[0]['lines'] = [[.1, 'A ferry crossing', 1.5]]
         cls.work.add_sources('shots', cls.rows)
         a, b, c = [r['id'] for r in cls.rows]
@@ -82,6 +83,7 @@ class AgentCommands(unittest.TestCase):
         self.assertEqual(scene['shot'], mapping[original['shot']])
         self.assertEqual(scene['voice']['shot'], mapping[original['voice']['shot']])
         self.assertEqual(scene['cueSource'], scene['voice']['source'])
+        self.assertEqual(received.source('shots', scene['voice']['shot'])['words'], self.rows[1]['words'])
         self.assertEqual(doc['bed']['id'], mapping[self.film['bed']['id']])
         self.assertEqual(doc['speaker'], mapping[self.film['speaker']])
         self.assertEqual(scene['cues'], original['cues'])

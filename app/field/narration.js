@@ -155,7 +155,7 @@ export function narrate(lib, shot, markers, { voiceover = false, closing = {}, c
       if (captions) Object.assign(base, { cues: lines(words), cueSource: ref(shot) });
       if (marker.previous && i === a) {
         if (marker.previous.title) base.title = marker.previous.title;
-        if (marker.previous.caption && marker.previous.caption !== marker.previous.line)
+        if (marker.previous.caption?.trim())
           base.caption = marker.previous.caption;
       }
       if (marker.closing) base.title = [...(closing.lines || []), closing.sub].filter(Boolean).join("\n");

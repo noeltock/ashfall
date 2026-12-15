@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+import math
 from pathlib import Path, PurePosixPath
 import shutil
 import uuid
@@ -13,7 +14,7 @@ from .field_store import check_doc
 FORMAT = 'ashfall-project'
 VERSION = 1
 SOURCE_FIELDS = ('file', 'title', 'duration', 'date', 'fieldDate', 'recorded', 'posted',
-                 'place', 'lines', 'in', 'out', 'kind', 'cuts', 'music', 'description', 'tags')
+                 'place', 'lines', 'words', 'in', 'out', 'kind', 'cuts', 'music', 'description', 'tags')
 
 
 def checksum(path):
@@ -123,6 +124,11 @@ def import_project(work, folder):
             raise ValueError('Project media does not match its checksum.')
         if not isinstance(entry.get('metadata'), dict):
             raise ValueError('Invalid source metadata.')
+        for word in entry['metadata'].get('words') or []:
+            if (not isinstance(word, list) or len(word) != 3 or not isinstance(word[2], str)
+                    or any(type(value) not in (int, float) or not math.isfinite(value) for value in word[:2])
+                    or not 0 <= word[0] < word[1]):
+                raise ValueError('Word timing needs a start, an end and text.')
         checked.append((entry, path))
     if not references(doc).issubset(ids):
         raise ValueError('The project is missing a referenced picture, voice or soundtrack.')
