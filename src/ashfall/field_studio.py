@@ -4,6 +4,8 @@ import argparse
 import datetime
 import json
 import shutil
+import sqlite3
+from contextlib import nullcontext
 import sys
 from importlib.util import find_spec
 from http.server import ThreadingHTTPServer
@@ -13,7 +15,7 @@ from .field_http import StudioHandler
 from .paths import PROJECTS
 from .field_import import MEDIA, ingest, messages
 from .field_jobs import Studio
-from .field_store import Workspace
+from .field_store import Workspace, editor_lock
 from .doctor import report
 
 
@@ -39,7 +41,7 @@ def main():
     if sys.argv[1:2] and sys.argv[1] in COMMANDS:
         return dispatch(sys.argv[1:])
     parser = argparse.ArgumentParser(prog='ashfall', description=__doc__,
-        epilog='Project commands (use COMMAND --help): ' + ', '.join(sorted(COMMANDS | {'protect'} | {'people'} | {'speech'})))
+        epilog='Project commands (use COMMAND --help): ' + ', '.join(sorted(COMMANDS | {'protect', 'people', 'speech'})))
     parser.add_argument('action', nargs='?', choices=['open', 'demo', 'doctor', 'import'], default='open')
     parser.add_argument('--json', action='store_true', help='Machine-readable results for doctor and import')
     parser.add_argument('--dry-run', action='store_true', help='List the import scope without writing files')
@@ -98,6 +100,13 @@ def main():
     if args.dry_run:
         print(json.dumps(summary))
         return 0
+    if str(args.workspace.expanduser().resolve()).startswith('/Volumes/'):
+        print('Keep a separate backup and leave this drive attached while editing.', file=sys.stderr)
+    with nullcontext() if args.prepare_only else editor_lock(args.workspace):
+        return open_project(args, summary, files, chats)
+
+
+def open_project(args, summary, files, chats):
     work = Workspace(args.workspace)
     if args.sample:
         from .field_sample import sample
@@ -134,6 +143,9 @@ def main():
 def run():
     try:
         raise SystemExit(main())
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, sqlite3.Error) as error:
+        if '--json' in sys.argv:
+            print(json.dumps(dict(ok=False, error=dict(code='startup_failed', message=str(error)))))
+            raise SystemExit(1) from None
         print(f'Could not start Ashfall · {error}', file=sys.stderr)
         raise SystemExit(1) from None
