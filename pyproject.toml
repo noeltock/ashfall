@@ -23,6 +23,7 @@ packages = ["src/ashfall"]
 
 [tool.hatch.build.targets.wheel.force-include]
 app = "ashfall/app"
+knowledge = "ashfall/knowledge"
 
 [tool.hatch.build.targets.sdist]
 include = [
