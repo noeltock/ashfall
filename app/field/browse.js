@@ -1,5 +1,5 @@
 import { describeMotion } from "./motion.js";
-import { $, act, clock, date, empty, esc, field, heading, icon, link, mmss, options, panel, path, preview, row, saved, tile } from "./ui.js";
+import { $, act, clock, countLabel, date, empty, esc, field, heading, icon, link, mmss, options, panel, path, preview, row, saved, tile } from "./ui.js";
 import { dayOf, duration, length, ref, resolve, select } from "./library.js";
 
 const shotsByStory = (c, f) => f.shots.map(id => c.lib.shots.get(id)).filter(Boolean);
@@ -21,7 +21,7 @@ export function home(c) {
   const days = [...lib.days.values()].filter(g => g.shots.length && g.date).sort((a, b) => b.date.localeCompare(a.date));
   const picks = c.selects.scenes;
   const latest = days.slice(0, 4).map(g => tile(g.shots[0], date(g.date), path("log", { date: g.date }),
-    [g.shots.length === 1 ? "1 shot" : g.shots.length + " shots", g.places.size === 1 ? [...g.places][0] : ""].filter(Boolean).join(" · "))).join("");
+    [countLabel(g.shots.length, "shot"), g.places.size === 1 ? [...g.places][0] : ""].filter(Boolean).join(" · "))).join("");
   const head = heading(c.settings.title || "Your studio", act("New idea", "newNote", "", "", "pencil") + act("New film", "newFilm", "", "primary", "plus"));
   if (!lib.all.length && !docs.length && !notes.length && !lib.messages.size)
     return head + panel("Get started", empty("What are you working on?", "Bring in footage, a voice memo or a chat export. You can also start with a blank script.",
@@ -31,7 +31,7 @@ export function home(c) {
   const diary = latest ? section("Recent days", grid(latest), link("Field log →", "#log", "plain")) : "";
   return head + (compact && work && diary ? `<div class="double compact">${work}${diary}</div>` : work + diary) +
     `<div class="double"><div class="stack">${panel("Notebook", notes.length ? notes.slice(0, 4).map(n =>
-      row(cover(c, n), "openNote", n.id, false, n.title || "Untitled idea", n.brief || saved(n), n.scenes.length + " shots")).join("") :
+      row(cover(c, n), "openNote", n.id, false, n.title || "Untitled idea", n.brief || saved(n), countLabel(n.scenes.length, "shot"))).join("") :
       empty("Keep an idea", "Save a question, a quote or a possible opening.", act("New idea", "newNote")), link("Notebook →", "#notebook", "plain"), false)}</div>
     ${panel("Selects", picks.length ? picks.slice(-5).reverse().map(s => row(resolve(lib, s), "openShot", s.shot, false, s.label, clock(s.in), mmss(duration(s)))).join("") :
       empty("Keep a shot", "Mark a range in the library to bring it back here.", link("Browse footage", "#library")), link("All selects →", "#library?kind=Selects", "plain"), false)}</div>`;
@@ -141,7 +141,7 @@ export function log(c) {
   c.shot = s;
   c.group = g;
   c.doc = c.store.list("log").find(d => d.date === g.date) || { kind: "log", id: "log_" + (g.date || "undated"), date: g.date };
-  const selected = groups.map(d => [d.date, `${date(d.date)} · ${d.shots.length} shots${d.places.size === 1 ? " · " + [...d.places][0].slice(0, 36) : ""}`]);
+  const selected = groups.map(d => [d.date, `${date(d.date)} · ${countLabel(d.shots.length, "shot")}${d.places.size === 1 ? " · " + [...d.places][0].slice(0, 36) : ""}`]);
   const headingText = c.doc.title || date(g.date);
   const days = `<div class="cluster"><select aria-label="Field day" id="day">${options(selected, g.date)}</select>${act("New entry", "newDay", "", "sm", "plus")}</div>`;
   const transcript = g.messages.filter(m => m.text || m.english);

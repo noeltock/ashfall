@@ -1,7 +1,7 @@
 import { dayOf, duration, length, resolve } from "./library.js";
 import { reading } from "./motion.js";
 import { captions, timeline, fps } from "./timeline.js";
-import { act, clock, esc, mmss } from "./ui.js";
+import { act, clock, countLabel, esc } from "./ui.js";
 import { dialog } from "./dialogs.js";
 import { guidance } from "./knowledge.js";
 
@@ -82,8 +82,8 @@ export function openReview(c) {
   const notes = issues.map(({ i, at, kind, text }) => `<button type="button" class="passage" data-act="jumpReview" data-id="${i}">
     <span class="mono">${clock(at)}</span><span><b>${esc(kind)} · Shot ${i+1}</b><br>${esc(text)}</span></button>`).join("");
   const alternative = steadier(c.lib, doc);
-  const summary = [mmss(total), doc.target && doc.target + "s target", measured ?
-    "Motion readings on " + measured + " of " + doc.scenes.length + " shots" : "Timeline only"].filter(Boolean);
+  const summary = [clock(total), doc.target && doc.target + "s target", measured ?
+    "Motion readings on " + measured + " of " + countLabel(doc.scenes.length, "shot") : "Timeline only"].filter(Boolean);
   const topics = [...new Set(issues.map(x => x.kind.toLowerCase()))].slice(0,3);
   dialog("Review cut", `<p class="meta">${esc(summary.join(" · "))}</p>
     <div class="rail">${notes || "<p>No obvious timing issues. Play the cut to judge the pictures and sound together.</p>"}</div>

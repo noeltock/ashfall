@@ -1,4 +1,4 @@
-import { $, act, clock, date, empty, esc, heading, link, panel, row, mmss, options, path, thumb, tile } from "./ui.js";
+import { $, act, clock, countLabel, date, empty, esc, heading, link, panel, row, mmss, options, path, thumb, tile } from "./ui.js";
 import { boardLeads, notebookLeads, briefPanel, briefIdea } from "./producer.js";
 import { dayOf, length, ref } from "./library.js";
 import { player, supporting } from "./browse.js";
@@ -14,7 +14,7 @@ import { api } from "./workspace.js";
 export function pictureTools(c) {
   const info = c.pictures;
   if (!info) return "";
-  const summary = info.sources.length.toLocaleString("en") + " sources indexed";
+  const summary = countLabel(info.sources.length, "source") + " indexed";
   return panel("Picture search", info.installed ?
     `<p>${summary}. Index new imports after you add footage.</p>
       <div class="cluster">${act("Index imports", "indexPictures", "", "sm")}${link("Discover →", "#discover", "plain")}</div>` :
@@ -79,7 +79,7 @@ export function discover(c) {
   const ready = c.pictures?.installed && c.pictures.sources.length;
   const hits = c.results?.groups[0];
   const title = heading("Discover", hits ? act("Clear search", "clearPictures") : "",
-    ready ? `${ready.toLocaleString("en")} sources indexed · Search by what you see` : "");
+    ready ? `${countLabel(ready, "source")} indexed · Search by what you see` : "");
   const bar = ready ? `<form class="cluster picture-query" id="picture-search">
     <input class="grow" type="search" id="picture-query" maxlength="500" aria-label="Describe a picture" placeholder="Describe a picture, like hands passing a box through a window" value="${esc(c.pictureText)}">
     ${act("Search", "findPictures", "", "primary", "search")}</form>` :
@@ -111,7 +111,7 @@ function when(lead) {
 export function leadRows(c) {
   const matches = matchingLeads(c.leads, c.leadQuery || "");
   return matches.slice(0, c.leadLimit || 40).map(item => row(item.shots[0], "lead", c.leads.indexOf(item),
-    item === c.lead, item.title, (item.film?.notebook ? "Idea · " : item.film ? "Board · " : "") + when(item), item.shots.length + (item.shots.length > 1 ? " clips" : " clip"))).join("") +
+    item === c.lead, item.title, (item.film?.notebook ? "Idea · " : item.film ? "Board · " : "") + when(item), countLabel(item.shots.length, "clip"))).join("") +
     (matches.length > (c.leadLimit || 40) ? act("Show more", "moreLeads", "", "sm ghost") : "") ||
     empty("No stories found", "Try part of a name, a location or a date.");
 }
@@ -214,8 +214,8 @@ function variations(c) {
     return `<button class="tile" data-act="watchPlan" data-id="${i}"><div class="tile-picture">${thumb(hit.poster ? hit : s)}</div>
       <span class="row-title">${i + 1}. ${esc(directions[role] || role)}</span><span class="row-meta">${clock(scene.in)} – ${clock(scene.out)}</span></button>`;
   }).join("");
-  const len = mmss(length(items.map(t => t.scene)));
-  const method = lead.film?.notebook ? "From your selected ranges" : lead.film ? "From the storyboard and edit notes" : indexed ? `Picture matches from ${indexed} of ${lead.shots.length} clips` : "Based on timing and scene changes";
+  const len = clock(length(items.map(t => t.scene)));
+  const method = lead.film?.notebook ? "From your selected ranges" : lead.film ? "From the storyboard and edit notes" : indexed ? `Picture matches from ${indexed} of ${countLabel(lead.shots.length, "clip")}` : "Based on timing and scene changes";
   return panel("First cuts", `<div class="cluster">${buttons}</div>
     <div class="cluster">${lengths.map(n => act(n + "s", "duration", n, "sm " + (c.plan.target === n ? "primary" : "ghost"))).join("")}
     <span class="meta">${length(items.map(t => t.scene)) < c.plan.target - 1 ? "Kept short to avoid repeating footage" : "Target length"}</span></div>

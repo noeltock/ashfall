@@ -1,7 +1,7 @@
 import { experiment } from "./critic.js";
 import { guidance } from "./knowledge.js";
 import { api } from "./workspace.js";
-import { $, act, clock, empty, esc, heading, link, options, panel, path, saved } from "./ui.js";
+import { $, act, clock, countLabel, empty, esc, heading, link, options, panel, path, saved } from "./ui.js";
 
 export const versionName = v => v.title || "Untitled film";
 const noteKey = v => v.identity || v.id;
@@ -99,8 +99,8 @@ function readingPanel(v, review, proposal, error) {
   const timed = edits.map(e => `<button class="passage" data-act="inspectJump" data-id="${e.at}">
     <span class="mono">${clock(e.at)}</span><span>${esc(e.reason)}</span></button>`).join("");
   const count = before.fast ? `${before.fast} fast ${before.fast===1 ? "caption" : "captions"}${after && after.fast!==before.fast ? " → "+after.fast : ""}` : "";
-  const summary = [before.shots+" shots", count, before.jumps && before.jumps+" voice jumps",
-    before.repeated && before.repeated+" repeated ranges", after && after.seconds!==before.seconds &&
+  const summary = [countLabel(before.shots, "shot"), count, before.jumps && countLabel(before.jumps, "voice jump"),
+    before.repeated && countLabel(before.repeated, "repeated range"), after && after.seconds!==before.seconds &&
     `${before.seconds.toFixed(1)}s → ${after.seconds.toFixed(1)}s`].filter(Boolean).join(" · ");
   const timing = panel(edits.length ? "Try another edit" : "Timing", `<p class="meta">${esc(summary)}</p>${timed}
     ${edits.length ? '<p class="meta">The working cut and this export stay as they are.</p>' :
@@ -115,7 +115,7 @@ function readingPanel(v, review, proposal, error) {
   }).join("");
   const thought = (label,line) => line ? `<p class="copy"><b>${label}</b> ${esc(line)}</p>` : "";
   return timing + panel("Picture notes", thought("Keep",review.strength)+thought("Watch again",review.concern)+notes+
-    `<p class="meta">Local model draft from three frames per shot. ${review.rows.length} of ${before.shots} shots sampled.${review.books.length ? " Notes consulted · "+esc(review.books.join(" · ")) : ""}</p>`,
+    `<p class="meta">Local model draft from three frames per shot. ${review.rows.length} of ${countLabel(before.shots, "shot")} sampled.${review.books.length ? " Notes consulted · "+esc(review.books.join(" · ")) : ""}</p>`,
     "Edit "+v.rev);
 }
 

@@ -6,6 +6,7 @@ import { dayOf, duration, resolve, shotAt } from "./library.js";
 export { icon, clock, mmss };
 export const $ = selector => document.querySelector(selector);
 export const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+export const countLabel = (n, noun) => n.toLocaleString("en") + " " + noun + (n === 1 ? "" : "s");
 export const date = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + "T12:00").toLocaleDateString("en-GB",
   { day: "numeric", month: "short", year: "numeric" }) : "Undated";
 export const saved = d => d.saved ? new Date(d.saved * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
