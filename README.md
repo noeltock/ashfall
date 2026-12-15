@@ -12,7 +12,7 @@ Follow AGENTS.md. Ask where my footage is and what story I want to tell.
 Make a first cut I can edit.
 ```
 
-Already in Ashfall? Choose **Get started** for a prompt linked to your open studio. [Explore a sample film](#try-a-film) or [set up manually](FIELD.md#try-a-film).
+Already in Ashfall? Choose **Get started** for a prompt linked to your open studio. [Prepare your material](FIELD.md#prepare-your-material) or [explore a sample film](#try-a-film).
 
 ![A rescue team carries a dog to a waiting crate in Ukraine. One team member’s face is pixelated.](docs/art/cover.jpg)
 
@@ -61,7 +61,7 @@ The 12.8-second film uses three silent clips of Nari. The courtyard clip in Fiel
 
 ![Ashfall running the three-shot practice film in Cut view](docs/art/practice.png)
 
-Choose **Get started**. Copy the prompt for your agent or choose **Create project** to import files yourself. Your footage goes into a separate project.
+Choose **Get started → Copy prompt**. Tell your agent where your footage is and what story you want to tell. Your agent can create a separate project and leave the sample intact.
 
 Press Control-C to stop the session. To reopen a project named River, run `uv run --locked ashfall open --workspace ~/Ashfall/River`. Run `uv run --locked ashfall demo` to return to the sample. The [filmmaker’s guide](FIELD.md) covers pip installation, folder imports, captions, narration, music and recovery.
 

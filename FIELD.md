@@ -2,6 +2,12 @@
 
 For an agent-led start, copy [the README prompt](README.md#start-with-your-agent) into your usual local agent. If the studio is running, choose **Get started → Copy prompt** instead. Paste it in chat and tell the agent what you filmed. Keep the studio open while you work.
 
+## Prepare your material
+
+- **Footage.** Point your agent to the folder containing your videos. Keep camera and shoot-day subfolders intact. If your footage is already spread across drives, give the agent the paths instead of moving originals.
+- **Telegram chats, if you have them.** Export each chat as JSON with its media. Keep a separate chats folder with one subfolder per export so each `result.json` stays alongside its attachments.
+- **Filenames and metadata.** Keep the original files. Matching filenames can connect a video to a message, even if it was posted later. Camera timestamps and embedded GPS coordinates can help establish when and where you filmed. See [filming days](docs/FIELD-DAYS.md) for how Ashfall handles conflicting dates.
+
 ## Try a film
 
 Use a current desktop browser on the same computer. You need Python 3.10 or newer, FFmpeg with FFprobe and the libx264 encoder, and Pillow for the practice film, titles and captions. From the unpacked folder on macOS or Linux, run
@@ -16,7 +22,7 @@ Ashfall opens a free local port and prints the address in your terminal. Open th
 2. Open **The purple ring** under **Films**. Switch to **Cut**, choose the last shot and select **Try as opening**. You now have two versions to work with.
 3. Choose **Play cut**. Adjust the in and out points or split at the playhead. **Export** saves an MP4. Open it in **Screening room**, add a note and choose **Edit this shot**.
 
-The **Sample project** badge stays beside the workspace name while you explore. Choose **Get started → Create project** to name a new folder and open Import. Use a new name, even if you already have a folder of originals. Ashfall keeps the sample and your practice edits separate.
+The **Sample project** badge stays beside the workspace name while you explore. Choose **Get started → Copy prompt** to work with your own footage. You can also create a separate workspace from **Import → Create project**. Ashfall keeps the sample and your practice edits separate.
 
 Press Control-C in the terminal to stop the session. Reopen your project with `uv run --locked ashfall open --browser --workspace "$HOME/Ashfall/My film"`, substituting your project name. The sample command leaves populated workspaces alone. If you already tried an earlier demo, run `uv run --locked ashfall demo --workspace ~/Ashfall/Nari` to open a fresh copy. To start fresh, use `uv run --locked ashfall open`. This opens a separate workspace under `~/Ashfall/Studio`. Reuse any `--workspace` folder to return to it. Another port, such as `--port 8780`, lets you open a second project.
 
