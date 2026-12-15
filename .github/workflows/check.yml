@@ -1,0 +1,61 @@
+name: Studio
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: studio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  exercise:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.10'
+          - os: macos-15
+            python: '3.12'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Install host media tools
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg fonts-dejavu-core
+          elif ! command -v ffmpeg >/dev/null; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg
+          fi
+      - name: Check the source and editor
+        run: |
+          uv sync --locked
+          npm ci
+          uv run --locked npm run check
+          npm run build
+      - name: Build, inspect and install outside the checkout
+        run: |
+          uv build --out-dir "$RUNNER_TEMP/packages"
+          uv run --locked python scripts/check_distribution.py "$RUNNER_TEMP/packages"
+          uv venv "$RUNNER_TEMP/isolated"
+          uv pip install --python "$RUNNER_TEMP/isolated/bin/python" -c requirements.txt "$RUNNER_TEMP"/packages/*.whl
+          cd "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/isolated/bin:$PATH"
+          ashfall doctor --port 0
+          ashfall demo --workspace "Ferry Пором" --prepare-only
+          ashfall export --workspace "Ferry Пором" --id sample_film --rev 1
+          ashfall project-export --workspace "Ferry Пором" --id sample_film --rev 1 --destination Transfer
+          ashfall project-import --workspace Reopened --source Transfer
+          ashfall projects --workspace Reopened
