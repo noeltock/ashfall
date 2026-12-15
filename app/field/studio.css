@@ -404,7 +404,6 @@
 
 /* Getting started */
 .start-guide { max-width: 48rem; }
-.start-guide .panel-h { justify-content: flex-start; gap: var(--space-2); }
 .desk .start-guide .panel-b { padding: var(--space-4); }
 .prompt-box {
   display: flex;
@@ -417,14 +416,17 @@
   border-radius: var(--radius-sm);
 }
 #agent-prompt { flex: 1 1 22rem; font: var(--text-sm)/1.6 var(--mono); text-wrap: balance; user-select: all; }
-.manual-start { margin-top: var(--space-3); }
-.manual-start ol.copy {
+.preparation { margin-top: var(--space-3); }
+.preparation dl {
   display: grid;
-  gap: var(--space-2);
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-4) var(--space-5);
   margin: 0;
-  padding-left: 1.4em;
-  white-space: normal;
 }
-.manual-start li { padding-left: var(--space-1); }
-.manual-start li::marker { color: var(--muted); }
-.manual-start strong { color: var(--ink); font-weight: 500; }
+.preparation dt { font-weight: 500; }
+.preparation dd { margin: 0; color: var(--ink-2); }
+.preparation code { font: var(--text-sm)/1.5 var(--mono); }
+@container (width < 600px) {
+  .preparation dl { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .preparation dt:not(:first-child) { margin-top: var(--space-3); }
+}

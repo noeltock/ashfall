@@ -211,7 +211,6 @@ export async function actions(c, action, id, button) {
     }
     case "close": return c.close();
     case "import": return importFiles(c);
-    case "startGuide": return c.go("start");
     case "copyPrompt": return copyPrompt(button);
     case "newProject":
       return dialog("Create a project", `

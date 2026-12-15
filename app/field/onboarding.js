@@ -4,12 +4,10 @@ export function onboarding(c) {
   const base = c.projectUrl || location.href;
   const guide = new URL("/field/start.md", base).href;
   const prompt = `Read ${guide} and help me make a first cut in Ashfall. Ask me where my footage is and what story I want to tell.`;
-  const manual = c.projectUrl ? link("Open your project", c.projectUrl) :
-    c.sample ? act("Create project", "newProject") : act("Import files", "import");
   return heading("Get started with your footage", c.view === "start" ? link("Back to Home", "#home", "plain") : "") +
     `<div class="start-guide stack">
       <section class="panel">
-        <div class="panel-h"><h2>Use an agent</h2><span class="tag accent">Recommended</span></div>
+        <div class="panel-h"><h2>Start with your agent</h2></div>
         <div class="panel-b stack">
           <p class="copy">Paste this into Codex, Claude Code or another agent on this computer. Keep Ashfall open.</p>
           <div class="prompt-box"><p id="agent-prompt">${esc(prompt)}</p>
@@ -17,15 +15,16 @@ export function onboarding(c) {
           <p class="meta" role="status" id="copy-result">Your agent will ask about the shoot and bring back a cut you can edit.</p>
         </div>
       </section>
-      <section class="manual-start stack">
-        <h2>Edit without an agent</h2>
-        <ol class="copy">
-          ${c.sample ? `<li>${c.projectUrl ? "Open your project." : "Create a project to keep your footage separate from the sample."}</li>` : ""}
-          <li>Import your clips. You can include subtitles or a Telegram export.</li>
-          <li>In <strong>Library</strong>, mark a moment and choose <strong>Keep</strong>. Repeat for each shot.</li>
-          <li>Choose <strong>Cut from selects</strong> to assemble your first cut.</li>
-        </ol>
-        <div class="cluster">${manual}${c.sample ? "" : act("Start a script", "newFilm")}</div>
+      <section class="preparation stack">
+        <h2>Prepare your material</h2>
+        <dl>
+          <dt>Footage</dt>
+          <dd>Keep videos in one folder, with any subfolders by camera or filming day intact.</dd>
+          <dt>Telegram chats</dt>
+          <dd>If you use Telegram, export chats as JSON into a separate folder. Give each chat its own subfolder with <code>result.json</code> and its media.</dd>
+          <dt>Original files</dt>
+          <dd>Leave filenames and metadata intact. Filenames help match clips to messages. Camera timestamps and GPS data can tell Ashfall when and where you filmed.</dd>
+        </dl>
       </section>
     </div>`;
 }
