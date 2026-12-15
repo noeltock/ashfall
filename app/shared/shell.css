@@ -501,10 +501,10 @@ kbd {
   border-radius: var(--radius-xs);
   background: var(--accent-soft);
   font: 600 var(--text-xs) / 1 var(--mono);
-  color: var(--accent); /* keys read as keys: a subtle orange, apart from icons and text */
+  color: var(--accent); /* keys read as keys: distinct from icons and text */
 }
 /* A key inside a button is a quiet hint after the label, not a second box (after shadcn/ui's Kbd in a Button). */
-/* A key inside a button: the orange key letter after the label, no box of its own. */
+/* A key inside a button: the accent key letter after the label, no box of its own. */
 :is(.button, .segb) kbd {
   min-width: 0;
   height: auto;

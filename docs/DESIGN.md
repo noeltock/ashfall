@@ -24,7 +24,7 @@ Keep body copy at 14 px and secondary labels at 13 px. Page titles use 28 px and
 
 The frame is charcoal, pages are a lighter charcoal and panels use the next surface tone. Use the existing ink and muted tokens for text. Muted text still needs to be readable. Video sits on black.
 
-Orange marks the main action, current item and keyboard focus. Cyan belongs to selected footage ranges. Error states use the danger tokens and a written explanation. Never convey state through colour alone.
+Volara’s Midas gold (`#F8B205`) marks the main action, current item and keyboard focus. Cyan belongs to selected footage ranges. Error states use the danger tokens and a written explanation. Never convey state through colour alone.
 
 Panels stay flat with a quiet border. Only interactive controls have depth. Avoid decorative gradients, large shadows and additional accent colours.
 
@@ -38,7 +38,7 @@ At 1024, 1280 and 1600 px desktop widths, the page must fit without horizontal o
 
 ## Components and states
 
-Use a filled secondary button for ordinary actions and one orange primary action per area. Icon buttons need an accessible name. Selected navigation uses `aria-current`. Sidebar disclosure exposes `aria-expanded`. All keyboard controls retain a visible focus ring.
+Use a filled secondary button for ordinary actions and one gold primary action per area. Icon buttons need an accessible name. Selected navigation uses `aria-current`. Sidebar disclosure exposes `aria-expanded`. All keyboard controls retain a visible focus ring.
 
 A panel has a heading, body and optional action footer. Avoid nested panels. Field labels sit above their input. Related controls share a cluster and wrap together.
 

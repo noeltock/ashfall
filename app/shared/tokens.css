@@ -12,18 +12,17 @@
   /* Depth for controls only (after shadcn/ui's shadow-xs, stronger on a dark page): a lit top edge and a short drop.
      Panels stay flat. */
   --depth: inset 0 1px 0 #ffffff14, 0 1px 2px #00000080, 0 1px 1px #0000004d;
-  --depth-primary: inset 0 1px 0 #ffffff47, inset 0 -1px 0 #0000002e, 0 1px 2px #00000080, 0 2px 6px -2px #ff6b1a66;
+  --depth-primary: inset 0 1px 0 #ffffff47, inset 0 -1px 0 #0000002e, 0 1px 2px #00000080, 0 2px 6px -2px color-mix(in srgb, var(--accent) 40%, transparent);
   --depth-pressed: inset 0 1px 2px #00000066;
   --ink: #eef0f2;
   --ink-2: #d0d4d9;
   --muted: #a1a8b1;
   --line: #33383f;
   --line-strong: #454b54;
-  --accent: #ff6b1a;
+  --accent: #f8b205;
   --accent-ink: #120700;
-  --accent-soft: #ff6b1a29;
-  /* Highlights: a cyan opposite the orange (hue 192 against 21, the same strength), so a highlight
-     never reads as the playhead. Used for highlights only: blocks, handles, the selected stretch, the highlight list. */
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  /* Cyan keeps selected footage distinct from the gold playhead. */
   --highlight: #19c9f5;
   --highlight-soft: #19c9f52e;
   --highlight-ink: #031b22;
