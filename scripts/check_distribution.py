@@ -33,7 +33,7 @@ def check(folder):
                              '/ashfall/field_studio.py', '/LICENSE', '/THIRD_PARTY_NOTICES.md'):
                 if not any(('/' + name).endswith(required) for name in files):
                     raise ValueError(f'Missing {required}')
-            print(hashlib.sha256(package.read_bytes()).hexdigest(), package.name)
+            print(hashlib.sha256(package.read_bytes()).hexdigest(), package.name, sep='  ')
 
 
 if __name__ == '__main__':
