@@ -60,6 +60,20 @@ class LauncherTests(unittest.TestCase):
             with (root / '.ashfall.lock').open('a+') as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
+    def test_blank_project_creates_a_new_directory_only(self):
+        from ashfall.field_store import Workspace
+        with retained_workspace() as directory:
+            root = Path(directory) / 'New project'
+            process = self.launch(root, '--new')
+            try:
+                self.assertEqual(json.loads(process.stdout.readline())['state'], 'ready')
+            finally:
+                process.communicate('stop\n', timeout=10)
+            self.assertEqual(Workspace(root).docs(), [])
+            again = self.launch(root, '--new')
+            again.communicate(timeout=10)
+            self.assertEqual(again.returncode, 1)
+
     def test_sample_refuses_existing_directory(self):
         with retained_workspace() as directory:
             root = Path(directory)

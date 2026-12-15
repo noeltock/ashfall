@@ -26,7 +26,7 @@ def emit(**value):
     print(json.dumps(value), flush=True)
 
 
-def worker(folder, sample=False):
+def worker(folder, sample=False, new=False):
     from http.server import ThreadingHTTPServer
     from ashfall.field_http import StudioHandler
     from ashfall.field_jobs import Studio
@@ -34,7 +34,7 @@ def worker(folder, sample=False):
 
     media_path()
     root = Path(folder).expanduser().resolve()
-    if sample:
+    if sample or new:
         # Never seed an existing project, even one with no imported shots.
         root.mkdir(parents=True, exist_ok=False)
     elif not (root / 'studio.sqlite3').is_file():
@@ -106,7 +106,7 @@ class Session:
         self.events = queue.Queue()
         self.latest = {}
 
-    def start(self, folder, sample=False):
+    def start(self, folder, sample=False, new=False):
         if self.process and self.process.poll() is None:
             raise RuntimeError('Stop the current project before opening another.')
         media_path()
@@ -116,6 +116,8 @@ class Session:
         command += ['--worker', str(folder)]
         if sample:
             command.append('--sample')
+        elif new:
+            command.append('--new')
         self.events = queue.Queue()
         events = self.events
         self.latest = {'state': 'starting', 'busy': True}
@@ -170,14 +172,23 @@ def gui():
             self.window.setTitle_('Ashfall')
             self.window.setDelegate_(self)
             self.window.setReleasedWhenClosed_(False)
-            self.label = C.NSTextField.wrappingLabelWithString_('Choose a project or try the fictional practice film.')
-            self.label.setFrame_(((24, 100), (552, 150)))
+            title = C.NSTextField.labelWithString_('Ashfall')
+            title.setFont_(C.NSFont.boldSystemFontOfSize_(24))
+            title.setFrame_(((24, 222), (552, 34)))
+            self.window.contentView().addSubview_(title)
+            self.label = C.NSTextField.wrappingLabelWithString_(
+                'Make a film from your own footage or try the three-shot ferry crossing.')
+            self.label.setFont_(C.NSFont.systemFontOfSize_(14))
+            self.label.setFrame_(((24, 125), (552, 82)))
             self.window.contentView().addSubview_(self.label)
-            for title, action, x, width in [('Try a film', 'demo:', 20, 130),
-                    ('Open project', 'project:', 160, 130), ('Open browser', 'browser:', 300, 130),
-                    ('Stop', 'stop:', 440, 130)]:
+            self.buttons = {}
+            for title, action, x, y, width in [('New project', 'create:', 18, 78, 160),
+                    ('Open project…', 'project:', 186, 78, 160), ('Try a film', 'demo:', 354, 78, 160),
+                    ('Open browser', 'browser:', 18, 24, 160), ('Stop', 'stop:', 186, 24, 160)]:
                 button = C.NSButton.buttonWithTitle_target_action_(title, self, action)
-                button.setFrame_(((x, 35), (width, 36)))
+                button.setFrame_(((x, y), (width, 36)))
+                button.setEnabled_(y == 78)
+                self.buttons[action] = button
                 self.window.contentView().addSubview_(button)
             self.timer = NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
                 0.5, self, 'tick:', None, True)
@@ -193,9 +204,13 @@ def gui():
             return box.runModal() - 1000
 
         @objc.python_method
-        def launch(self, folder, sample=False):
+        def launch(self, folder, sample=False, new=False):
             try:
-                self.session.start(folder, sample)
+                if str(Path(folder).resolve()).startswith('/Volumes/'):
+                    if self.alert('Keep this drive attached while editing and back up the project separately.',
+                                  ('Continue', 'Cancel')):
+                        return
+                self.session.start(folder, sample, new)
                 self.opened = False
             except (OSError, RuntimeError) as exc:
                 self.alert(str(exc))
@@ -203,6 +218,21 @@ def gui():
         def demo_(self, sender):
             import uuid
             self.launch(PROJECTS / ('Practice film ' + uuid.uuid4().hex[:8]), True)
+
+        def create_(self, sender):
+            panel = C.NSSavePanel.savePanel()
+            panel.setTitle_('New Ashfall project')
+            panel.setPrompt_('Create')
+            panel.setNameFieldStringValue_('My film')
+            panel.setCanCreateDirectories_(True)
+            if PROJECTS.is_dir():
+                panel.setDirectoryURL_(C.NSURL.fileURLWithPath_(str(PROJECTS)))
+            if panel.runModal() == C.NSModalResponseOK:
+                folder = Path(panel.URL().path())
+                if folder.exists():
+                    self.alert('Choose a new folder name. Existing projects stay untouched.')
+                    return
+                self.launch(folder, new=True)
 
         def project_(self, sender):
             panel = C.NSOpenPanel.openPanel()
@@ -220,7 +250,12 @@ def gui():
         def tick_(self, sender):
             data = self.session.poll()
             process = self.session.process
-            if process and process.poll() is not None:
+            running = bool(process and process.poll() is None)
+            for action in ('create:', 'project:', 'demo:'):
+                self.buttons[action].setEnabled_(not running)
+            self.buttons['browser:'].setEnabled_(running and data.get('state') == 'ready')
+            self.buttons['stop:'].setEnabled_(running and data.get('state') != 'waiting')
+            if process and not running:
                 self.label.setStringValue_('Project stopped. ' + (data.get('error') or
                     (data.get('log', '') if process.returncode else 'Your edits remain in the project folder.')))
                 if self.quit_after:
@@ -285,11 +320,13 @@ def gui():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worker', type=Path)
-    parser.add_argument('--sample', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--sample', action='store_true')
+    mode.add_argument('--new', action='store_true')
     args = parser.parse_args()
     if args.worker:
         try:
-            raise SystemExit(worker(args.worker, args.sample))
+            raise SystemExit(worker(args.worker, args.sample, args.new))
         except Exception as exc:
             emit(error=str(exc), state='failed')
             raise SystemExit(1)

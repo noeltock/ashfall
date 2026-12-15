@@ -9,7 +9,7 @@ for name in ('app', 'knowledge', 'dist'):
     folder = package / name if (package / name).is_dir() else root / name
     if folder.is_dir():
         datas.append((str(folder), 'ashfall/' + name))
-for name in ('LICENSE', 'THIRD_PARTY_NOTICES.md'):
+for name in ('LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/Geist.txt'):
     if (root / name).is_file():
         datas.append((str(root / name), 'notices'))
 a = Analysis([str(root / 'desktop' / 'launcher.py')], pathex=[str(root / 'src')],
