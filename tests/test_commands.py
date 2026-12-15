@@ -61,6 +61,8 @@ class AgentCommands(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertNotEqual(result['document']['id'], self.film['id'])
         self.assertEqual(result['document']['scenes'], self.film['scenes'])
+        status, _ = self.call('draft', None, '--id', 'crossing', '--rev', '1', '--opening', '2')
+        self.assertEqual(status, 1)
         separate = Workspace(self.root / 'revision-test')
         original = separate.save(dict(self.film, rev=0))
         separate.save(dict(original, title='New title'))

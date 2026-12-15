@@ -28,6 +28,10 @@ def tools():
 
 
 def main():
+    if sys.argv[1:2] == ['guide']:
+        from .paths import ROOT
+        print((ROOT / 'docs/AGENT-CLI.md').read_text(encoding='utf-8'))
+        return 0
     if sys.argv[1:2] == ['speech']:
         from .speech import dispatch
         return dispatch(sys.argv[1:])
@@ -41,7 +45,7 @@ def main():
     if sys.argv[1:2] and sys.argv[1] in COMMANDS:
         return dispatch(sys.argv[1:])
     parser = argparse.ArgumentParser(prog='ashfall', description=__doc__,
-        epilog='Project commands (use COMMAND --help): ' + ', '.join(sorted(COMMANDS | {'protect', 'people', 'speech'})))
+        epilog='Project commands (use COMMAND --help): ' + ', '.join(sorted(COMMANDS | {'guide', 'protect', 'people', 'speech'})))
     parser.add_argument('action', nargs='?', choices=['open', 'demo', 'doctor', 'import'], default='open')
     parser.add_argument('--json', action='store_true', help='Machine-readable results for doctor and import')
     parser.add_argument('--dry-run', action='store_true', help='List the import scope without writing files')
@@ -98,6 +102,13 @@ def main():
     summary = dict(ok=True, dry_run=args.dry_run, files=len(files), bytes=sum(f.stat().st_size for f in files),
                    messages=sum(len(rows) for _, rows in chats), prepared=0, errors=[])
     if args.dry_run:
+        parent = args.workspace.expanduser().resolve()
+        while not parent.exists():
+            parent = parent.parent
+        # An estimate for planning only. Proxy sizes depend on source bitrate and content.
+        estimate = 2 * summary['bytes'] + len(files) * 2 * 1024 ** 2
+        free = shutil.disk_usage(parent).free
+        summary.update(free_bytes=free, suggested_working_bytes=estimate, space_warning=estimate > free)
         print(json.dumps(summary))
         return 0
     if str(args.workspace.expanduser().resolve()).startswith('/Volumes/'):
@@ -110,7 +121,7 @@ def open_project(args, summary, files, chats):
     work = Workspace(args.workspace)
     if args.sample:
         from .field_sample import sample
-        sample(work)
+        sample(work, quiet=args.json)
     for file, rows in chats:
         work.add_sources('messages', rows)
         if not args.json:

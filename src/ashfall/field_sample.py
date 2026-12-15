@@ -49,9 +49,10 @@ def ferry(path, shot):
             raise ValueError('Could not generate the practice clips.')
 
 
-def sample(work):
+def sample(work, *, quiet=False):
     if work.docs() or work.sources('shots') or work.sources('messages'):
-        print('Keeping the existing workspace. Use an empty folder for the practice film.')
+        if not quiet:
+            print('Keeping the existing workspace. Use an empty folder for the practice film.')
         return
     folder = work.root / 'practice' / uuid.uuid4().hex
     folder.mkdir(parents=True)

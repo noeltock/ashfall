@@ -31,6 +31,8 @@ def parser(command):
         value.add_argument('--rev', type=int, required=True)
     if command == 'draft':
         value.add_argument('--title')
+        value.add_argument('--opening', type=int, metavar='SHOT',
+                           help='Move a numbered shot and its sound to the front of the copy')
     elif command == 'search':
         value.add_argument('--query', required=True)
         value.add_argument('--mode', choices=('text', 'pictures'), default='text')
@@ -96,10 +98,18 @@ def execute(command, args, work):
         if latest['rev'] != args.rev:
             raise Conflict('The project changed. List projects and choose its current revision.')
         doc = copy.deepcopy(original)
+        if args.opening is not None:
+            index = args.opening - 1
+            scenes = doc['scenes']
+            if doc['kind'] != 'film' or not 0 <= index < len(scenes) or not scenes[index].get('shot'):
+                raise ValueError('Choose an existing film shot, numbered from 1.')
+            if index and any(s.get('locked') or s.get('voice') for s in scenes[:index + 1]):
+                raise ValueError('This move would disturb a locked shot or narration. Make a plain draft instead.')
+            scenes.insert(0, scenes.pop(index))
         doc.update(id=uuid.uuid4().hex, rev=0, parent=original.get('parent') or args.id)
         doc.pop('saved', None)
         doc['title'] = args.title or (original.get('title') or 'Untitled') + ' — draft'
-        return {'document': work.save(doc), 'origin': {'id': args.id, 'rev': args.rev}}
+        return {'document': work.save(doc, based_on=(args.id, args.rev)), 'origin': {'id': args.id, 'rev': args.rev}}
     if command == 'export':
         job = Studio(work).export(args.id, args.rev)
         while job['state'] == 'rendering':

@@ -146,11 +146,15 @@ class Workspace:
     def connect(self):
         return sqlite3.connect(self.db, timeout=10)
 
-    def save(self, doc):
+    def save(self, doc, *, based_on=None):
         check_doc(doc)
         key, now = doc['id'], time.time()
         with closing(self.connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
+            if based_on:
+                latest = db.execute('SELECT MAX(rev) FROM revisions WHERE id=?', (based_on[0],)).fetchone()[0]
+                if latest != based_on[1]:
+                    raise Conflict('The project changed. Refresh before drafting an alternative.')
             row = db.execute('SELECT rev,data FROM revisions WHERE id=? ORDER BY rev DESC LIMIT 1', (key,)).fetchone()
             rev = row[0] if row else 0
             if rev != doc.get('rev', 0) or (row and json.loads(row[1])['kind'] != doc['kind']):

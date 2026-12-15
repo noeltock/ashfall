@@ -15,6 +15,16 @@ ashfall inspect-export --workspace ./practice --id EXPORT_ID
 
 `draft` makes an editable copy of the current revision. It preserves scenes, their order, locks, typed captions, narration and soundtrack. A stale revision returns `revision_conflict`. Refresh the project list before making another copy. Export accepts an explicitly selected saved revision, including a historical revision, and waits until the movie is ready. Its receipt includes the export ID, revision, duration and local path. Inspection decodes the export and measures sound and picture events. These measurements do not replace watching and listening to the movie.
 
+## Try a different opening
+
+Run `ashfall guide` to read this page from an installed copy. For a first exercise, run `ashfall demo --prepare-only --workspace ./practice` and then:
+
+```sh
+ashfall draft --workspace ./practice --id sample_film --rev 1 --opening 3 --title 'Start on shore'
+```
+
+Shot numbers begin at 1. Only the duplicate changes. The complete shot moves with its audio, cues and framing. Moves across a locked shot or a narration track are refused. Make a plain draft and choose cutaways in the editor for those cases. Pass the returned document ID to `export` with revision 1.
+
 ## Move a chosen version
 
 ```sh

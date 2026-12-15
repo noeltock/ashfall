@@ -42,6 +42,8 @@ uv run --locked ashfall open --workspace ~/Ashfall/River \
   --import-media "/path/to/recordings" --chat "/path/to/result.json"
 ```
 
+Use `ashfall import --dry-run` with the same paths to see the scope and free space before importing. The suggested working space allows twice the input bytes and 2 MiB per item. Highly compressed inputs, photos, uploads and multiple exports may need more. Playback media fits within 1920 pixels on either axis. Keep camera files for any full-resolution finish.
+
 Folders are scanned recursively. Originals stay in place. Identical media share a source ID. Use `--date 2025-06-08` and `--place "North landing"` for a batch that belongs together. Otherwise the importer looks in the filename, enclosing folder and recording metadata. **Edit details** lets you adjust a studio entry. Add `--prepare-only` to exit after importing.
 
 - A transcript with the same base name beside the original, such as `ferry.srt` alongside `ferry.mov`, adds timed, searchable speech. WebVTT also works. In the browser, import the transcript with or after its recording.
