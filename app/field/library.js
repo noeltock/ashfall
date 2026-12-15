@@ -8,7 +8,7 @@ const stem = w => w.length > 4 ? w.replace(/ies$/, "y").replace(/(ing|ed|s)$/, "
 const terms = text => new Set(words(text).filter(w => !common.has(w)).map(stem));
 const fields = value => Array.isArray(value) ? value.map(fields).join(" ") :
   value && typeof value === "object" ? Object.keys(value).join(" ") : value || "";
-export const dayOf = shot => shot.fieldDate || shot.recorded || shot.suggested || shot.date || "";
+export const dayOf = shot => shot.fieldDate || shot.manualDate || shot.recorded || shot.suggested || shot.date || "";
 export const ref = shot => shot.source || shot.id;
 export const duration = scene => scene?.shot ? Math.max(0, scene.out - scene.in) : 0;
 export const length = scenes => scenes.reduce((total, s) => total + duration(s), 0);
@@ -23,6 +23,7 @@ export function library(data, store) {
   const messages = new Map(data.messages.map(m => [m.id, m]));
   const notes = new Map(store.list("annotation").map(d => [d.shot, d]));
   const files = new Map();
+  const attachmentCounts = new Map();
   const sources = new Map();
   for (const shot of data.shots) {
     if (!shot.file) continue;
@@ -34,12 +35,14 @@ export function library(data, store) {
     m.terms = terms([m.english, m.text, m.place].join(" "));
     if (m.file) {
       const name = lower(m.file);
+      attachmentCounts.set(name, (attachmentCounts.get(name) || 0) + 1);
       files.set(name, files.has(name) ? null : m);
     }
   }
   const aliases = (store.get("settings")?.aliases || "").split("\n").map(terms).filter(g => g.size > 1);
   const counts = new Map();
   const days = new Map();
+  const messageDays = new Map();
   function day(date) {
     if (!days.has(date)) days.set(date, { date, shots: [], messages: [], places: new Set() });
     return days.get(date);
@@ -56,15 +59,32 @@ export function library(data, store) {
     // An explicit attachment wins. Guess from a name only if both sides are unique.
     const name = lower(item.file);
     const msg = messages.get(item.message) || (sources.get(name)?.size === 1 ? files.get(name) : null);
-    if (!item.message) item.recorded = original.date;
+    if (!item.message || original.dateBasis) item.recorded = original.date;
+    item.dayEvidence = [...(original.dateEvidence || [])];
+    item.dayAmbiguous = !!original.dateAmbiguous;
+    if (anno?.date) item.dayEvidence.unshift("Corrected filming day · " + anno.date);
+    const ambiguousAttachment = !item.message && name &&
+      ((sources.get(name)?.size || 0) > 1 || (attachmentCounts.get(name) || 0) > 1);
+    if (ambiguousAttachment) {
+      item.dayAmbiguous = true;
+      item.dayEvidence.push("Repeated attachment filename · no automatic chat link");
+    }
     if (msg) {
       item.message = msg.id;
       item.posted = msg.date;
+      item.postedAt = msg.posted || msg.date;
       if (!item.date) item.date = msg.date;
       if (!item.place) item.place = msg.place;
       item.suggested = msg.suggested;
       item.reason = msg.reason;
+      if (msg.suggested) item.dayEvidence.push((msg.reason || "Caption filming day") + " · " + msg.suggested);
+      if (msg.date) item.dayEvidence.push("Posted · " + msg.date);
+      if (item.recorded && msg.suggested && item.recorded !== msg.suggested) {
+        item.dayAmbiguous = true;
+        item.dayEvidence.push("Camera and caption dates disagree · filming day retained");
+      }
     }
+    item.dayEvidence = [...new Set(item.dayEvidence)];
     const visual = [item.title, item.line, item.description, item.place, fields(item.tags), item.storyTitle].join(" ");
     const transcript = (item.lines || []).map(l => l[1]).join(" ");
     item.text = lower([visual, item.file, dayOf(item), item.date, transcript, msg?.text, msg?.english].join("\n"));
@@ -74,15 +94,23 @@ export function library(data, store) {
     item.terms = terms(item.text);
     for (const w of item.terms) counts.set(w, (counts.get(w) || 0) + 1);
     const group = day(dayOf(item));
+    if (item.message) {
+      if (!messageDays.has(item.message)) messageDays.set(item.message, new Set());
+      messageDays.get(item.message).add(dayOf(item));
+    }
     group.shots.push(item);
     if (item.place) group.places.add(item.place);
     shots.set(item.id, item);
   }
   for (const m of data.messages) {
-    const group = day(m.suggested || m.date);
-    group.messages.push(m);
-    if (m.place) group.places.add(m.place);
-    if (m.suggested && m.suggested !== m.date) day(m.date).messages.push(m);
+    // A late upload is available beside its matched footage and on its posting day.
+    const dates = new Set([m.suggested || m.date, m.date]);
+    for (const date of messageDays.get(m.id) || []) dates.add(date);
+    for (const date of dates) {
+      const group = day(date);
+      group.messages.push(m);
+      if (m.place) group.places.add(m.place);
+    }
   }
   for (const item of store.list("log")) day(item.date);
   const all = [...shots.values()].sort((a, b) => dayOf(b).localeCompare(dayOf(a)));

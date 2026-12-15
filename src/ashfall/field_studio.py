@@ -37,6 +37,8 @@ def main():
     parser.add_argument('--chat', type=Path, action='append', default=[], help='Telegram JSON or a list of dated messages')
     parser.add_argument('--whisper-model', type=Path, help='Local whisper.cpp model for speech drafts')
     parser.add_argument('--translate', action='store_true', help='Request English speech drafts from whisper.cpp')
+    parser.add_argument('--camera-offset', type=int, default=0, metavar='SECONDS',
+                        help='Adjust embedded camera timestamps by this many seconds')
     parser.add_argument('--place', default='')
     parser.add_argument('--date', default='', help='Field date (YYYY-MM-DD)')
     parser.add_argument('--sample', action='store_true', help='Create a fictional practice film in an empty workspace')
@@ -95,7 +97,8 @@ def main():
         try:
             if not args.json:
                 print('Preparing', file.name, flush=True)
-            ingest(work, file, date=args.date, place=args.place, model=args.whisper_model, translate=args.translate)
+            ingest(work, file, date=args.date, place=args.place, model=args.whisper_model,
+                   translate=args.translate, camera_offset=args.camera_offset)
             summary['prepared'] += 1
         except (ValueError, OSError) as exc:
             if not args.json:

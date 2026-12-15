@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import uuid
 from pathlib import Path
+from .field_days import camera_metadata, filming_day
 
 VIDEO = {'.mp4', '.mov', '.m4v', '.webm', '.mkv', '.mts', '.avi'}
 AUDIO = {'.wav', '.mp3', '.m4a', '.ogg', '.opus', '.flac'}
@@ -119,7 +120,9 @@ def transcribe(work, key, model, translate=False):
     return subtitles(base.with_suffix('.srt').read_text())
 
 
-def ingest(work, file, name=None, date='', place='', model=None, translate=False):
+def ingest(work, file, name=None, date='', place='', model=None, translate=False, *, camera_offset=0):
+    if type(camera_offset) is not int:
+        raise ValueError('Use a whole number of seconds for the camera offset.')
     name = Path(name or file.name)
     ext = name.suffix.lower()
     if ext not in MEDIA:
@@ -131,6 +134,15 @@ def ingest(work, file, name=None, date='', place='', model=None, translate=False
     poster = folder / (key + '.jpg')
     still, audio = ext in PHOTO, ext in AUDIO
     previous = work.source('shots', key) or {}
+    try:
+        probe = json.loads(run('ffprobe', '-v', 'error', '-protocol_whitelist', 'file,pipe',
+                               '-show_entries', 'format_tags:stream_tags', '-of', 'json', str(file)))
+        metadata = camera_metadata(probe)
+    except (ValueError, TypeError):
+        metadata = {'times': [previous['cameraTime']] if previous.get('cameraTime') else [],
+                    'gps': previous.get('gps')}
+    dates = filming_day(metadata, date_in(name.stem), date_in(file.parent.name),
+                        manual=date, previous=previous, camera_offset=camera_offset)
     changes = previous.get('cuts', [])
     if not movie.exists():
         temp = folder / (uuid.uuid4().hex + '.mp4')
@@ -174,13 +186,8 @@ def ingest(work, file, name=None, date='', place='', model=None, translate=False
         lines = subtitles(sidecar.read_text(encoding='utf-8-sig'))
     elif model and not still and not lines:
         lines = transcribe(work, key, model, translate)
-    stamp = date or previous.get('date') or date_in(name.stem) or date_in(file.parent.name)
-    if not stamp and not still:
-        created = run('ffprobe', '-v', 'error', '-protocol_whitelist', 'file,pipe', '-show_entries',
-                      'format_tags=creation_time', '-of', 'default=nw=1:nk=1', str(file))
-        stamp = date_in(created)
     row = {'id': key, 'file': name.name, 'title': name.stem.replace('_', ' '), 'duration': duration,
-           'date': stamp, 'place': place or previous.get('place', ''), 'lines': lines, 'in': 0, 'out': duration,
+           **dates, 'place': place or previous.get('place', ''), 'lines': lines, 'in': 0, 'out': duration,
            'kind': 'Audio' if audio else 'Photo' if still else 'Video',
            'video': '/field/media/' + movie.name, 'poster': '' if audio else '/field/media/' + poster.name}
     if strip.exists():
