@@ -3,7 +3,7 @@ if (import.meta.env) {
   import("@fontsource-variable/geist");
   import("@fontsource-variable/geist-mono");
 }
-import { onboarding, updateBrief } from "./onboarding.js";
+import { onboarding } from "./onboarding.js";
 import { preferences, memoryPanel } from "./preferences.js";
 import { shelfPanel } from "./knowledge.js";
 import { $, act, clock, download, esc, field, heading, icon, link, options, panel, path } from "./ui.js";
@@ -184,7 +184,6 @@ let defer;
 function input(e) {
   const el = e.target;
   const { edit, script, scene } = el.dataset;
-  if (el.dataset.brief) return updateBrief(c, el);
   if (el.id === "search" || el.id === "kind") {
     c.query = $("#search").value;
     c.kind = $("#kind").value;

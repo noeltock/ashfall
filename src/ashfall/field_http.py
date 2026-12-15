@@ -40,6 +40,8 @@ class StudioHandler(SimpleHTTPRequestHandler):
 
     def translate_path(self, path):
         route = urlsplit(path).path
+        if self.standalone and route == '/field/start.md':
+            return str(ROOT / 'app/field/start.md')
         if self.standalone and not (ROOT / 'dist/field/index.html').is_file():
             # Browser-native modules let a filmmaker start without a Node toolchain.
             if route in ('/field/', '/field/index.html'):

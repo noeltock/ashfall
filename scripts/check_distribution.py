@@ -44,7 +44,7 @@ def check(folder):
                     raise ValueError(f'Unreviewed picture {name}')
             if expected:
                 raise ValueError(f'Missing practice assets {sorted(expected)}')
-            for required in ('/app/field/index.html', '/knowledge/handbook/01-finding-the-story.md',
+            for required in ('/app/field/index.html', '/app/field/start.md', '/knowledge/handbook/01-finding-the-story.md',
                              '/ashfall/field_studio.py', '/LICENSE', '/THIRD_PARTY_NOTICES.md'):
                 if not any(('/' + name).endswith(required) for name in files):
                     raise ValueError(f'Missing {required}')

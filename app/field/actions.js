@@ -212,7 +212,7 @@ export async function actions(c, action, id, button) {
     case "close": return c.close();
     case "import": return importFiles(c);
     case "startGuide": return c.go("start");
-    case "copyPrompt": return copyPrompt(c, button);
+    case "copyPrompt": return copyPrompt(button);
     case "newProject":
       return dialog("Create a project", `
         <p class="copy">Create an empty project. Your sample clips and edits will stay here.</p>
