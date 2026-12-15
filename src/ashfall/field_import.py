@@ -120,14 +120,15 @@ def transcribe(work, key, model, translate=False):
     return subtitles(base.with_suffix('.srt').read_text())
 
 
-def ingest(work, file, name=None, date='', place='', model=None, translate=False, *, camera_offset=0):
+def ingest(work, file, name=None, date='', place='', model=None, translate=False, *, camera_offset=0, protection=None):
     if type(camera_offset) is not int:
         raise ValueError('Use a whole number of seconds for the camera offset.')
     name = Path(name or file.name)
     ext = name.suffix.lower()
     if ext not in MEDIA:
         raise ValueError('Choose a recording, photo or audio file.')
-    key = digest(file)
+    # Never reuse an ordinary import or its thumbnails for a protected binding.
+    key = digest(file) if not protection else uuid.uuid4().hex
     folder = work.root / 'media'
     folder.mkdir(exist_ok=True)
     movie = folder / (key + '.mp4')
@@ -193,5 +194,13 @@ def ingest(work, file, name=None, date='', place='', model=None, translate=False
     if strip.exists():
         row['strip'] = '/field/media/' + strip.name
     row['cuts'] = [t for t in changes if .15 < t < duration - .15]
+    if protection:
+        from .protect import digest as checksum, verify_protected
+        check = verify_protected(*protection['paths'])
+        if check['generation'] != protection['generation']:
+            raise ValueError('Protection changed during import.')
+        hashes = {path.name[len(key):]: checksum(path) for path in (movie, poster, strip) if path.exists()}
+        work.add_sources('protections', [dict(protection, id=key, files=hashes)])
+        row['protected'] = True
     work.add_sources('shots', [row])
     return row

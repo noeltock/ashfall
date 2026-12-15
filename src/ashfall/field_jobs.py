@@ -6,6 +6,7 @@ import threading
 import time
 import uuid
 
+from .protect import available
 from .field_render import FPS, frame_count, render
 
 MEDIA_KEY = re.compile(r'[0-9a-f]{32}')
@@ -36,6 +37,10 @@ class Studio:
         return data
 
     def current(self, version):
+        for key in version.get('protected', []):
+            shot = self.work.source('shots', key)
+            if not shot or not shot.get('protected') or not available(self.work, shot):
+                return False
         refs = version.get('redactions', {})
         if refs and not self.bridge:
             return False
@@ -57,7 +62,8 @@ class Studio:
             return None
         folder, key, suffix = match.groups()
         if folder == 'media':
-            if not self.work.source('shots', key):
+            shot = self.work.source('shots', key)
+            if not shot or not available(self.work, shot):
                 return None
         else:
             version = next((v for v in self.work.exports() if v['file'] == route), None)
@@ -134,12 +140,16 @@ class Studio:
                     if not path:
                         raise ValueError('This soundtrack is offline. Choose another or switch it off.')
                     bed = dict(path=path, offset=track.get('offset', 0), level=track.get('level', -25))
+                protected = sorted({shot for shot, _ in sources
+                                    if (self.work.source('shots', shot) or {}).get('protected')})
                 render(scenes, self.work.root / 'exports' / (uid + '.mp4'), film['ratio'],
                        quality=film.get('quality', 'preview'), bed=bed,
                        progress=lambda p: job.update(progress=p))
                 value = {'id': uid, 'film': key, 'group': film.get('parent', key), 'rev': rev, 'title': film.get('title') or 'Untitled film', 'ratio': film['ratio'],
                          'quality': film.get('quality', 'preview'), 'saved': time.time(), 'file': '/field/exports/' + uid + '.mp4',
-                         'redactions': refs, 'seconds': sum(frame_count(s['out'] - s['in']) for s in scenes) / FPS}
+                         'protected': protected, 'redactions': refs, 'seconds': sum(frame_count(s['out'] - s['in']) for s in scenes) / FPS}
+                if not self.current(value):
+                    raise ValueError('Protection changed during export. Check the source and masks.')
                 self.work.record_export(value)
                 job.update(state='done')
             except Exception as exc:

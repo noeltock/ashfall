@@ -1,6 +1,7 @@
 """Offline timed privacy masks and content-addressed protected-copy receipts."""
 import argparse
 import hashlib
+from functools import lru_cache
 import json
 import math
 import os
@@ -181,6 +182,43 @@ def verify_protected(source, tracks, output):
     return dict(output=str(output), generation=expected['generation'], current=True)
 
 
+def bind(work, source, tracks, output):
+    """Prepare only verified pixels. Keep external paths out of the public shot row."""
+    from .field_import import ingest
+    paths = [str(Path(p).expanduser().resolve(strict=True)) for p in (source, tracks, output)]
+    check = verify_protected(*paths)
+    binding = dict(paths=paths, generation=check['generation'])
+    return ingest(work, Path(paths[2]), protection=binding)
+
+
+def signature(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('Protected media is offline.')
+    stat = path.stat()
+    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+
+
+@lru_cache(maxsize=256)
+def checked(paths, generation_id, files, stamps):
+    # Browser range requests reuse this only while every file identity is unchanged.
+    return (verify_protected(*paths)['generation'] == generation_id and
+            all(digest(path) == expected for path, expected in files))
+
+
+def available(work, shot):
+    if not shot.get('protected'):
+        return True
+    try:
+        entry = work.source('protections', shot['id'])
+        paths = tuple(Path(p) for p in entry['paths'])
+        files = tuple((work.root / 'media' / (shot['id'] + suffix), checksum)
+                      for suffix, checksum in entry['files'].items())
+        stamps = tuple(signature(p) for p in (*paths, receipt_path(paths[2]), *(p for p, _ in files)))
+        return bool(files) and checked(paths, entry['generation'], files, stamps)
+    except (OSError, ValueError, TypeError, IndexError, KeyError, RuntimeError):
+        return False
+
+
 class Parser(argparse.ArgumentParser):
     def error(self, message):
         raise ValueError(message)
@@ -192,6 +230,7 @@ def dispatch(argv):
     parser.add_argument('--tracks')
     parser.add_argument('--output', required=True)
     parser.add_argument('--verify', action='store_true')
+    parser.add_argument('--workspace', help='Import this protected copy with live verification')
     parser.add_argument('--provider', help='Explicit trusted local module and callable')
     parser.add_argument('--model', help='User-supplied local provider model')
     try:
@@ -211,6 +250,9 @@ def dispatch(argv):
             args.tracks = tracks
         operation = verify_protected if args.verify else protect
         result = operation(args.source, args.tracks, args.output)
+        if args.workspace:
+            from .field_store import Workspace
+            result['shot'] = bind(Workspace(args.workspace), args.source, args.tracks, args.output)['id']
         print(json.dumps(dict(ok=True, command='protect', **result)))
         return 0
     except (ValueError, OSError, RuntimeError, KeyError, TypeError, ImportError) as error:

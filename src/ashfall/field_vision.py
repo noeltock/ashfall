@@ -257,8 +257,9 @@ def index_sources(sources, folder):
 
 
 def imported(work):
+    from .protect import available
     for shot in work.sources('shots'):
-        if shot['kind'] == 'Audio':
+        if shot['kind'] == 'Audio' or not available(work, shot):
             continue
         path = work.root / 'media' / (shot['id'] + '.mp4')
         if path.is_file() and not path.is_symlink():

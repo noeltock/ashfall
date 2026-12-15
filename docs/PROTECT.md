@@ -1,6 +1,16 @@
 # Protect local footage
 
-Protect renders timed boxes into a new MP4. Faces receive a fully opaque coarse mosaic. Phones and plates receive Gaussian blur, with stronger blur for plates. No model, account or network connection is needed when boxes are supplied. This command prepares a copy only. Editor preview and export enforcement must explicitly call the verifier before using that copy.
+Protect renders timed boxes into a new MP4. Faces receive a fully opaque coarse mosaic. Phones and plates receive Gaussian blur, with stronger blur for plates. No model, account or network connection is needed when boxes are supplied. Use the workspace option below to keep the editor linked to the current masks and protected copy.
+
+## Edit a verified copy
+
+```sh
+ashfall protect --source recording.mp4 --tracks masks.json --output safe.mp4 --workspace ./film
+```
+
+Keep all four files together and available. These are the original, masks, protected movie and receipt. Use `--verify` with the same options to import an existing copy. The editor prepares its media, poster and filmstrip from the verified movie only. Changes to those prepared files or the inputs make the linked shot and dependent exports unavailable. Generate a new copy and replace the affected shots in a new edit. Each protected import creates a separate shot.
+
+An ordinary file import has no live protection check. Avoid importing a folder containing the originals. A project handoff copies prepared pixels as an independent snapshot without the linked private paths. Changes in the sending workspace cannot revoke copies already handed off.
 
 ## Supply boxes
 
@@ -75,4 +85,4 @@ For manual verification after a provider run, pass its saved tracks using `--tra
 PYTHONPATH=src python3 -m unittest discover -s tests -p test_protect.py -v
 ```
 
-The fixture contains fine image texture and a generated tone. Pixel checks cover all three mask kinds, active and inactive intervals, unchanged regions, preserved audio presence and unchanged original bytes. Failure checks cover changed masks, changed sources, tampered output, missing output, existing targets and encoder failure. Provider plumbing is tested with a fictional callable. Real detector quality, audio listening, editor integration and production footage are outside this proof.
+The fixture contains fine image texture and a generated tone. Pixel checks cover all three mask kinds, active and inactive intervals, unchanged regions, preserved audio presence and unchanged original bytes. Failure checks cover changed masks, changed sources, tampered output, missing output, existing targets and encoder failure. Provider plumbing is tested with a fictional callable. Real detector quality, audio listening and production footage are outside this proof.

@@ -71,6 +71,24 @@ class ProtectionTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.folder.cleanup()
 
+    def test_editor_rejects_stale_protected_sources_and_versions(self):
+        from ashfall.protect import bind
+        from ashfall.field_store import Workspace
+        from ashfall.field_jobs import Studio
+        tracks = self.root / 'working.json'
+        tracks.write_text(json.dumps(self.plan))
+        studio = Studio(Workspace(self.root / 'editor'))
+        row = bind(studio.work, self.source, tracks, self.output)
+        scene = {'shot': row['id']}
+        self.assertTrue(studio.source(scene, {}).is_file())
+        self.assertNotIn(str(self.source), json.dumps(studio.catalog()))
+        tracks.write_text('{}')
+        self.assertFalse(studio.media(row['video']))
+        self.assertFalse(studio.media(row['poster']))
+        self.assertFalse(studio.current({'protected': [row['id']]}))
+        with self.assertRaises(ValueError):
+            studio.source(scene, {})
+
     def frame(self, path, at):
         raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-nostdin', '-ss', str(at),
                                        '-i', str(path), '-frames:v', '1', '-f', 'rawvideo',
