@@ -1,1 +1,4 @@
-Pillow>=10.1
+pillow==12.3.0 ; python_full_version < '3.11'
+    # via ashfall-studio
+pillow==13.0.0 ; python_full_version >= '3.11'
+    # via ashfall-studio

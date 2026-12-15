@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ashfall-studio"
+version = "0.1.0a1"
+description = "Local filmmaking studio for humanitarian teams"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/*.txt"]
+requires-python = ">=3.10"
+dependencies = ["Pillow>=10.1"]
+
+[project.scripts]
+ashfall = "ashfall.field_studio:run"
+
+[project.urls]
+Repository = "https://github.com/noeltock/ashfall"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ashfall"]
+
+[tool.hatch.build.targets.wheel.force-include]
+app = "ashfall/app"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src/ashfall", "/app", "/tests", "/docs", "/scripts", "/knowledge",
+  "/AGENTS.md", "/CONTRIBUTING.md", "/SECURITY.md", "/requirements*.txt",
+  "/package.json", "/package-lock.json", "/vite.config.js", "/uv.lock"
+]
