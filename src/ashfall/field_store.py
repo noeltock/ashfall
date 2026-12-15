@@ -163,6 +163,14 @@ class Workspace:
             db.execute('INSERT INTO revisions VALUES (?,?,?,?)', (key, rev + 1, now, encode(value)))
         return value
 
+    def is_sample(self):
+        # Both generations of the demo have these IDs, even after a rename.
+        with closing(self.connect()) as db:
+            return db.execute("""
+                SELECT COUNT(*) FROM revisions
+                WHERE rev=1 AND id IN ('sample_film', 'sample_note')
+            """).fetchone()[0] == 2
+
     def docs(self):
         with closing(self.connect()) as db:
             return [json.loads(row[0]) for row in db.execute('''

@@ -27,7 +27,7 @@ def emit(**value):
 
 
 def worker(folder, sample=False, new=False):
-    from http.server import ThreadingHTTPServer
+    from ashfall.field_server import StudioServer
     from ashfall.field_http import StudioHandler
     from ashfall.field_jobs import Studio
     from ashfall.field_store import Workspace, editor_lock
@@ -64,9 +64,7 @@ def worker(folder, sample=False, new=False):
                         active_requests -= 1
 
         # Binding port zero chooses a free port atomically, without probing others.
-        with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server:
-            server.studio = studio
-            url = f'http://127.0.0.1:{server.server_port}/field/'
+        with StudioServer(studio, handler=Handler) as server:
             done = threading.Event()
 
             def control():
@@ -81,11 +79,12 @@ def worker(folder, sample=False, new=False):
                 while not done.is_set():
                     with gate:
                         requests_busy = active_requests > 0
-                    busy = (requests_busy or studio.job.get('state') == 'rendering' or
-                            studio.picture_job.get('running') or
-                            studio.import_lock.locked())
-                    emit(state='waiting' if stopping.is_set() else 'ready',
-                         url=url, project=str(root), busy=busy, job=studio.job)
+                    current = server.project or server
+                    busy = requests_busy or any(
+                        item.job.get('state') == 'rendering' or item.picture_job.get('running') or
+                        item.import_lock.locked() for item in (studio, current.studio))
+                    emit(state='waiting' if stopping.is_set() else 'ready', url=current.url,
+                         project=str(current.studio.work.root), busy=busy, job=current.studio.job)
                     if stopping.is_set() and not busy:
                         server.shutdown()
                         return
@@ -177,13 +176,13 @@ def gui():
             title.setFrame_(((24, 222), (552, 34)))
             self.window.contentView().addSubview_(title)
             self.label = C.NSTextField.wrappingLabelWithString_(
-                'Make a film from your own footage or try a three-shot film about Nari.')
+                'Start with your own footage or explore a sample project about Nari.')
             self.label.setFont_(C.NSFont.systemFontOfSize_(14))
             self.label.setFrame_(((24, 125), (552, 82)))
             self.window.contentView().addSubview_(self.label)
             self.buttons = {}
             for title, action, x, y, width in [('New project', 'create:', 18, 78, 160),
-                    ('Open project…', 'project:', 186, 78, 160), ('Try a film', 'demo:', 354, 78, 160),
+                    ('Open project…', 'project:', 186, 78, 160), ('Explore sample project', 'demo:', 354, 78, 224),
                     ('Open browser', 'browser:', 18, 24, 160), ('Stop', 'stop:', 186, 24, 160)]:
                 button = C.NSButton.buttonWithTitle_target_action_(title, self, action)
                 button.setFrame_(((x, y), (width, 36)))

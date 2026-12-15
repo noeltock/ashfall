@@ -60,6 +60,34 @@ class LauncherTests(unittest.TestCase):
             with (root / '.ashfall.lock').open('a+') as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
+    def test_sample_starts_an_isolated_project_and_releases_both_editors(self):
+        from unittest.mock import patch
+        from ashfall.field_server import StudioServer
+        from ashfall.field_jobs import Studio
+        from ashfall.field_store import Workspace, editor_lock
+
+        with retained_workspace() as directory, patch('ashfall.field_server.PROJECTS', Path(directory)):
+            sample = Workspace(Path(directory) / 'Practice')
+            sample.save(dict(id='sample_film', kind='film', title='Renamed', scenes=[]))
+            sample.save(dict(id='sample_note', kind='note', scenes=[]))
+            before = sample.docs()
+            with StudioServer(Studio(sample)) as server:
+                for name in ('', 'Practice', '..', '../Outside', 'nested/project'):
+                    with self.assertRaises(ValueError):
+                        server.start_project(name)
+                url = server.start_project('First film')
+                self.assertEqual(server.start_project('First film'), url)
+                with urlopen(url.replace('/field/', '/api/field/workspace'), timeout=3) as response:
+                    data = json.load(response)
+                self.assertFalse(data['sample'])
+                self.assertEqual([d['kind'] for d in data['docs']], ['settings'])
+                self.assertEqual(data['docs'][0]['title'], 'First film')
+                with self.assertRaises(ValueError):
+                    server.project.start_project('Another')
+            self.assertEqual(sample.docs(), before)
+            with editor_lock(Path(directory) / 'First film'):
+                pass
+
     def test_blank_project_creates_a_new_directory_only(self):
         from ashfall.field_store import Workspace
         with retained_workspace() as directory:

@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 from .field_import import ingest, messages, subtitles, MEDIA
 from .field_store import Conflict, encode
 
-from .paths import ROOT
+from .paths import PROJECTS, ROOT
 LOOPBACK = ('127.0.0.1', 'localhost')
 
 
@@ -89,6 +89,7 @@ class StudioHandler(SimpleHTTPRequestHandler):
             query = {k: v[0] for k, v in parse_qs(route.query).items()}
             action = route.path.removeprefix('/api/field/')
             studio = self.studio
+            sample = self.standalone and getattr(self.server, 'sample', False)
             if write:
                 origin = self.headers.get('Origin')
                 if (origin and origin != 'http://' + self.headers.get('Host', '')) or self.headers.get('X-Studio') != '1':
@@ -102,6 +103,8 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 data = json.loads(self.rfile.read(length))
                 if not isinstance(data, dict):
                     raise ValueError('Expected a draft.')
+                if action == 'new-project' and sample:
+                    return self.reply({'url': self.server.start_project(data.get('name'))})
                 if action == 'direct':
                     from .field_director import direct
                     return self.reply(direct(studio, data))
@@ -157,7 +160,10 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 return self.reply(shelf(studio, query.get('q', '').strip(), query.get('story', '').strip()))
             elif action == 'workspace':
                 from .field_director import weights
+                project = self.server.project if sample else None
                 return self.reply({'docs': studio.work.docs(), 'archive': bool(studio.bridge), 'director': bool(weights()),
+                                   'sample': sample, 'projectUrl': project.url if project else '',
+                                   'projectDirectory': str(PROJECTS) if sample else '',
                                    'ffmpeg': bool(shutil.which('ffmpeg') and shutil.which('ffprobe')), 'job': studio.job})
             elif action == 'catalog':
                 return self.reply(studio.catalog())

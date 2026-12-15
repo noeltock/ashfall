@@ -8,10 +8,9 @@ import sqlite3
 from contextlib import nullcontext
 import sys
 from importlib.util import find_spec
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from .field_http import StudioHandler
+from .field_server import StudioServer
 from .paths import PROJECTS
 from .field_import import MEDIA, ingest, messages
 from .field_jobs import Studio
@@ -142,9 +141,8 @@ def open_project(args, summary, files, chats):
         if args.json:
             print(json.dumps(summary))
         return int(not summary['ok'])
-    with ThreadingHTTPServer(('127.0.0.1', args.port), StudioHandler) as server:
-        server.studio = Studio(work)
-        print(f'http://127.0.0.1:{server.server_port}/field/ · {work.root}', flush=True)
+    with StudioServer(Studio(work), args.port) as server:
+        print(f'{server.url} · {work.root}', flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
