@@ -1,6 +1,6 @@
 # Third-party notices
 
-Ashfall’s code is licensed under Apache-2.0. The original written guides and terminology packs are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Ashfall contributors, identify changes and link to the licence. The practice clips and documentary stills are separate from the code and written guides. This checkout includes them for local review. No licence for their redistribution has been granted here. Your own workspace and films remain yours.
+Ashfall’s code is licensed under Apache-2.0. The original written guides and terminology packs are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Ashfall contributors, identify changes and link to the licence. The four silent clips in `practice/` and the documentary images in `docs/art/` are included to demonstrate Ashfall. The code and guide licences do not cover this media. No licence for its separate redistribution is granted here. Your own workspace and films remain yours.
 
 ## Included in the interface
 
