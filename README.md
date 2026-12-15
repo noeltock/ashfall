@@ -87,6 +87,8 @@ The [agent commands](docs/AGENT-CLI.md) use the same project revisions as the br
 
 ## Build with us
 
+[Contributing](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [Source release checks](docs/RELEASE.md)
+
 Start with the [field log adapter](docs/ARCHITECTURE.md), [design guide](docs/DESIGN.md), [editing handbook](knowledge/README.md) and [Apple silicon prototype notes](docs/DESKTOP.md). The local launcher is experimental and has no Developer ID signature or notarization.
 
 Code is licensed under [Apache 2.0](LICENSE). Original written guides and terminology use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [third-party notices](THIRD_PARTY_NOTICES.md).
