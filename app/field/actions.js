@@ -1,3 +1,4 @@
+import { copyPrompt } from "./onboarding.js";
 import { approaches } from "./assembly.js";
 import { findDialogue, pitch } from "./pitches.js";
 import { framing } from "./framing.js";
@@ -210,8 +211,10 @@ export async function actions(c, action, id, button) {
     }
     case "close": return c.close();
     case "import": return importFiles(c);
+    case "startGuide": return c.go("start");
+    case "copyPrompt": return copyPrompt(c, button);
     case "newProject":
-      return dialog("Start with your own footage", `
+      return dialog("Create a project", `
         <p class="copy">Create an empty project. Your sample clips and edits will stay here.</p>
         <label class="field"><span class="field-label">Project name</span>
           <input data-edit="name" required maxlength="120" placeholder="My film" autocomplete="off"></label>

@@ -3,6 +3,7 @@ if (import.meta.env) {
   import("@fontsource-variable/geist");
   import("@fontsource-variable/geist-mono");
 }
+import { onboarding, updateBrief } from "./onboarding.js";
 import { preferences, memoryPanel } from "./preferences.js";
 import { shelfPanel } from "./knowledge.js";
 import { $, act, clock, download, esc, field, heading, icon, link, options, panel, path } from "./ui.js";
@@ -19,7 +20,7 @@ import { discover, leadRows, pictureTools } from "./discover.js";
 const views = {
   home: ["Home", "dashboard"], library: ["Library", "layers"], discover: ["Discover", "search"], log: ["Field log", "missions"],
   notebook: ["Notebook", "stories"], films: ["Films", "film"], screening: ["Screening room", "video"],
-  settings: ["Settings", "style"],
+  start: ["Get started", "file"], settings: ["Settings", "style"],
 };
 const c = {
   view: "home", index: 0, limit: 60, kind: "", query: "", mode: "Script",
@@ -47,9 +48,9 @@ function saving() {
 function nav() {
   const item = ([k, [label, shape]]) => `<a href="#${k}" ${k === c.view ? 'aria-current="page"' : ""} title="${label}">${icon(shape)}<span class="label">${label}</span></a>`;
   $(".sidebar").innerHTML = `<a class="brand" href="#home"><span class="mark">${icon("film")}</span><span class="label">Ashfall</span></a>
-    <nav class="nav">${Object.entries(views).slice(0, -1).map(item).join("")}</nav>
+    <nav class="nav">${Object.entries(views).slice(0, -2).map(item).join("")}</nav>
     <nav class="nav nav-foot">${c.archive ? `<a href="${esc(c.lib.home)}" title="Back to archive">${icon("left")}<span class="label">Back to archive</span></a>` : ""}
-    ${item(["settings", views.settings])}</nav>`;
+    ${c.archive ? "" : item(["start", views.start])}${item(["settings", views.settings])}</nav>`;
   const badge = c.sample ? '<span class="tag accent sample-badge">Sample project</span>' : "";
   $(".crumbs").innerHTML = link(c.settings.title || "My workspace", "#home", "plain") +
     badge + `<span class="sep">/</span><span>${views[c.view][0]}</span>`;
@@ -114,7 +115,7 @@ function draw(reset = false) {
   $("#player")?.pause();
   const doc = c.store.get(c.params.id);
   const f = c.lib.films.find(s => s.id === c.params.story);
-  const views = { home, library: browse, discover, log, settings, screening };
+  const views = { home, start: onboarding, library: browse, discover, log, settings, screening };
   let html;
   if (c.view === "discover" && c.params.story && c.lead?.film?.id !== c.params.story) {
     c.lead = c.results = c.plan = null;
@@ -151,7 +152,7 @@ async function route() {
   const [key, query] = location.hash.slice(1).split("?");
   const prev = c.view;
   if (prev === "notebook") c.noteRevision = Symbol();
-  c.view = Object.hasOwn(views, key) ? key : "home";
+  c.view = Object.hasOwn(views, key) && !(key === "start" && c.archive) ? key : "home";
   c.params = Object.fromEntries(new URLSearchParams(query));
   c.index = Math.max(0, parseInt(c.params.i, 10) || 0);
   c.mode = ["Script", "Storyboard", "Cut"].includes(c.params.mode) ? c.params.mode : "Script";
@@ -183,6 +184,7 @@ let defer;
 function input(e) {
   const el = e.target;
   const { edit, script, scene } = el.dataset;
+  if (el.dataset.brief) return updateBrief(c, el);
   if (el.id === "search" || el.id === "kind") {
     c.query = $("#search").value;
     c.kind = $("#kind").value;

@@ -30,7 +30,7 @@ export function dialog(title, body, ok, submit) {
 export function importFiles(c) {
   dialog(c.sample ? "Import into the sample project" : "Import into this workspace", `
     ${c.sample ? `<div class="cluster">${c.projectUrl ? link("Return to your project", c.projectUrl, "button") :
-      act("Start with your own footage", "newProject")}</div>` : ""}
+      act("Get started with your footage", "startGuide")}</div>` : ""}
     <p class="copy">Choose recordings, photos, audio or a chat export. Add a matching SRT or VTT file to search spoken lines.</p>
     <input type="file" multiple required id="uploads" aria-label="Choose files">
     <div class="double"><label class="field"><span class="field-label">Field date, if known</span><input type="date" data-edit="date"></label>
