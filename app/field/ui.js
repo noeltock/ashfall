@@ -40,7 +40,7 @@ export function row(s, action, id, active, label, meta, end) {
 }
 export function scenes(lib, items, action, active) {
   return items.map((s, i) => row(action === "line" ? shotAt(lib, s) : resolve(lib, s), action, i, i === active, s.line || s.label,
-    s.shot ? `${clock(s.in)} – ${clock(s.out)}` : "", s.shot ? mmss(duration(s)) : "")).join("");
+    s.shot ? `${clock(s.in)} – ${clock(s.out)}` : "", s.shot ? clock(duration(s)) : "")).join("");
 }
 export const tile = (s, label, href, meta = "") => `<a class="tile" href="${esc(href)}"><div class="tile-picture">${thumb(s)}</div>
   <span class="row-title">${esc(label)}</span><span class="row-meta">${esc(meta)}</span></a>`;

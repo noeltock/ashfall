@@ -1,11 +1,11 @@
 import { experiment } from "./critic.js";
 import { guidance } from "./knowledge.js";
 import { api } from "./workspace.js";
-import { $, act, clock, empty, esc, heading, link, mmss, options, panel, path, saved } from "./ui.js";
+import { $, act, clock, empty, esc, heading, link, options, panel, path, saved } from "./ui.js";
 
 export const versionName = v => v.title || "Untitled film";
 const noteKey = v => v.identity || v.id;
-const metadata = v => [v.ratio, v.quality && (v.quality === "full" ? "1080" : "720"), v.seconds && mmss(v.seconds), v.rev && "Edit " + v.rev, saved(v)].filter(Boolean).join(" · ");
+const metadata = v => [v.ratio, v.quality && (v.quality === "full" ? "1080" : "720"), v.seconds && clock(v.seconds), v.rev && "Edit " + v.rev, saved(v)].filter(Boolean).join(" · ");
 export function versionRows(c, q = "") {
   return c.versions.filter(v => versionName(v).toLowerCase().includes(q.toLowerCase())).map(v =>
     `<button class="screen-row ${v.id === c.version.id ? "current" : ""}" data-act="watch" data-id="${esc(v.id)}">

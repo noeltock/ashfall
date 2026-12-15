@@ -1,4 +1,4 @@
-import { $, act, clock, empty, esc, field, heading, link, mmss, options, panel, path, preview, row, scenes, thumb, tool } from "./ui.js";
+import { $, act, clock, empty, esc, field, heading, link, options, panel, path, preview, row, scenes, thumb, tool } from "./ui.js";
 import { cutaway } from "./speech.js";
 import { bestRange, dayOf, duration, length, resolve, select, shotAt } from "./library.js";
 
@@ -22,7 +22,7 @@ function finder(c, query, all = false) {
   return c.matches.map((t, i) => {
     const s = resolve(c.lib, t);
     return row(s, "audition", i, i === c.candidate, s.title,
-      [selected.some(p => p.shot === t.shot) ? "Selects" : s.kind, s.place, clock(t.in)].filter(Boolean).join(" · "), mmss(duration(t)));
+      [selected.some(p => p.shot === t.shot) ? "Selects" : s.kind, s.place, clock(t.in)].filter(Boolean).join(" · "), clock(duration(t)));
   }).join("") || empty("No matching shots", "Try a different phrase or import more footage.");
 }
 
@@ -70,7 +70,7 @@ export function monitor(c) {
 function script(c) {
   return panel("Script", c.doc.scenes.map((s, i) => `<div class="script-line ${i === c.index ? "active" : ""}" data-line="${i}">
     <button class="shot-link" data-act="line" data-id="${i}" aria-label="Preview line ${i + 1}">${thumb(shotAt(c.lib, s))}
-      <span class="mono">${s.shot ? mmss(duration(s)) : "+ Shot"}</span></button>
+      <span class="mono">${s.shot ? clock(duration(s)) : "+ Shot"}</span></button>
     <textarea rows="3" aria-label="Line ${i + 1}" data-script="${i}" placeholder="What do we hear or see?">${esc(s.line)}</textarea></div>`).join("") +
     `<div class="panel-f cluster">${act("Add line", "addLine", "", "sm", "plus")}${act("Paste script", "pasteScript", "", "sm")}
     ${act("Download script", "scriptFile", "", "sm ghost push")}</div>`,
@@ -136,11 +136,11 @@ export function editor(c) {
         ${doc.scenes[c.index]?.shot ? `<div class="double">
         <label class="field">Role in the story<select data-scene="beat">${options([["","From the order"],["Hook","Opening"],["Scene","Scene"],["Turn","Turn"],["Ending","Ending"]], doc.scenes[c.index].beat || "")}</select></label>
         ${field("On-screen line", "scene.line", doc.scenes[c.index].line, 0, "Optional")}</div>` : ""}
-        ${doc.scenes.length ? panel("Attached shots", scenes(lib, doc.scenes, "line", c.index), mmss(length(doc.scenes)), false) + controls(c) : ""}
+        ${doc.scenes.length ? panel("Attached shots", scenes(lib, doc.scenes, "line", c.index), clock(length(doc.scenes)), false) + controls(c) : ""}
       </div><div class="stack pin-top"><div id="monitor">${monitor(c)}</div>${findShots(c)}</div></div>`;
   }
   const header = heading(doc.title || "Untitled film", movieTabs(c) + `<select aria-label="Export size" title="Export size" data-edit="quality">${options([["preview","720"],["full","1080"]], doc.quality)}</select>` + act("Export", "export", "", "primary"),
-    [doc.type, doc.draftSpeech && "Draft captions", mmss(length(doc.scenes)), doc.scenes.filter(s => !s.shot).length ? doc.scenes.filter(s => !s.shot).length + " without footage" : ""].filter(Boolean).join(" · "));
+    [doc.type, doc.draftSpeech && "Draft captions", clock(length(doc.scenes)), doc.scenes.filter(s => !s.shot).length ? doc.scenes.filter(s => !s.shot).length + " without footage" : ""].filter(Boolean).join(" · "));
   const foot = `<div class="cluster">${act("Edit brief", "brief", "", "sm")}${act("Duplicate film", "clone", "", "sm")}
     ${act(doc.bed ? "Edit music" : "Music", "music", "", "sm")}
     ${doc.scenes.some(s => s.line) ? act(doc.speaker ? "Fit new take" : "Fit narration", "narrate", "", "sm") : ""}

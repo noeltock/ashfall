@@ -79,11 +79,11 @@ export function player(c, s, at) {
       ${c.pictures?.installed && c.pictures.sources.includes(ref(s)) ? act("Find similar", "similar", "", "sm") : ""}
       ${act("Edit details", "annotate", s.id, "sm")}</div>
     <div class="cluster">
-      ${act("Mark in", "markIn", "", "sm")}<span class="mono" id="in">${clock(pick.in)}</span>
-      ${act("Mark out", "markOut", "", "sm")}<span class="mono" id="out">${clock(pick.out)}</span>
+      <div class="cluster">${act("Mark in", "markIn", "", "sm")}<span class="mono" id="in">${clock(pick.in)}</span></div>
+      <div class="cluster">${act("Mark out", "markOut", "", "sm")}<span class="mono" id="out">${clock(pick.out)}</span></div>
       ${act("Play range", "range", "", "sm", "play")}
-      ${act(kept ? "In selects" : "Keep", "keep", "", "sm push", "plus")}
-      ${act("Use in…", "use", "", "sm primary")}
+      <div class="cluster push">${act(kept ? "In selects" : "Keep", "keep", "", "sm", "plus")}
+        ${act("Use in…", "use", "", "sm primary")}</div>
     </div>
     <p class="meta" id="motion">${esc(describeMotion(s, pick))}</p>
     ${s.description && !s.description.startsWith(s.title) ? `<p class="copy">${esc(s.description)}</p>` : ""}

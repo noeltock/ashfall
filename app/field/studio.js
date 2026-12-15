@@ -60,7 +60,7 @@ function settings() {
     ${panel("Workspace", field("Name", "title", c.settings.title, 0, "My workspace") +
       field("Default location", "place", c.settings.place, 0, "Optional") +
       `<p class="meta">${c.archive ? "Connected to the existing archive. Studio drafts are saved separately." : "Files and edits stay in this workspace."}</p>`)}
-    ${panel("Shot finder", field("Related words", "aliases", c.settings.aliases, 5, "heating warmth heater\\nvan minibus car") +
+    ${panel("Shot finder", field("Related words", "aliases", c.settings.aliases, 5, "heating warmth heater\nvan minibus car") +
       '<p class="meta">Group words that mean the same thing in your footage. Use one line per group. Suggestions use these words when you next open a film.</p>' +
       field("Picture cues", "cues", c.settings.cues, 3, "supplies = hands unloading bags from a truck") +
       '<p class="meta">For Match frames, pair a phrase with a picture to look for. Use one pair per line.</p>')}
