@@ -359,6 +359,8 @@
 .desk .state p { text-wrap: pretty; }
 #studio .actions { flex-shrink: 0; }
 #studio .crumbs { flex: 1; overflow: hidden; }
+.sample-badge { flex: none; }
+#sheet .project-folder { overflow-wrap: anywhere; }
 #studio .saving:not(:empty) { max-width: 28vw; white-space: normal; }
 #studio #job { min-width: 0; }
 #studio #job:empty, #studio .saving:empty { display: none; }

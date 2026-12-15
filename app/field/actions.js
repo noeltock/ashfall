@@ -210,6 +210,17 @@ export async function actions(c, action, id, button) {
     }
     case "close": return c.close();
     case "import": return importFiles(c);
+    case "newProject":
+      return dialog("Start with your own footage", `
+        <p class="copy">Create an empty project. Your sample clips and edits will stay here.</p>
+        <label class="field"><span class="field-label">Project name</span>
+          <input data-edit="name" required maxlength="120" placeholder="My film" autocomplete="off"></label>
+        <p class="meta project-folder">Ashfall will create a new folder in ${esc(c.projectDirectory)}.</p>`,
+      "Create project", async ({ name }) => {
+        await Promise.all([...c.store.pending.keys()].map(id => c.store.flush(id)));
+        const project = await api("new-project", { name });
+        location.assign(project.url + "#home?import=1");
+      });
     case "prepare":
       button.disabled = true;
       if (button.closest(".cinema")) {

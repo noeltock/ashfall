@@ -50,7 +50,9 @@ function nav() {
     <nav class="nav">${Object.entries(views).slice(0, -1).map(item).join("")}</nav>
     <nav class="nav nav-foot">${c.archive ? `<a href="${esc(c.lib.home)}" title="Back to archive">${icon("left")}<span class="label">Back to archive</span></a>` : ""}
     ${item(["settings", views.settings])}</nav>`;
-  $(".crumbs").innerHTML = link(c.settings.title || "My workspace", "#home", "plain") + `<span class="sep">/</span><span>${views[c.view][0]}</span>`;
+  const badge = c.sample ? '<span class="tag accent sample-badge">Sample project</span>' : "";
+  $(".crumbs").innerHTML = link(c.settings.title || "My workspace", "#home", "plain") +
+    badge + `<span class="sep">/</span><span>${views[c.view][0]}</span>`;
   document.title = views[c.view][0] + " · Ashfall";
 }
 
@@ -246,6 +248,9 @@ async function start() {
   const info = await api("workspace");
   c.store = drafts(info.docs, saving);
   c.archive = info.archive;
+  c.sample = info.sample;
+  c.projectUrl = info.projectUrl;
+  c.projectDirectory = info.projectDirectory;
   c.ffmpeg = info.ffmpeg;
   c.director = info.director;
   c.selects = c.store.get("selects") || { kind: "selects", id: "selects", scenes: [] };
@@ -293,6 +298,10 @@ async function start() {
     if (e.target.tagName === "IMG") e.target.replaceWith(Object.assign(document.createElement("span"), { className: "blank", title: "Frame unavailable" }));
   }, true);
   await route();
+  if (!c.sample && c.view === "home" && c.params.import === "1") {
+    history.replaceState(null, "", "#home");
+    importFiles(c);
+  }
   if (info.job.state === "rendering") pollJob(c);
 }
 start().catch(e => { $(".desk").setAttribute("aria-busy", "false"); $(".desk").innerHTML = `<div class="state">${esc(e.message)} ${link("Try again", location.pathname, "button")}</div>`; });

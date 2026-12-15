@@ -33,7 +33,11 @@ export function home(c) {
   const picks = c.selects.scenes;
   const latest = days.slice(0, 4).map(g => tile(g.shots[0], date(g.date), path("log", { date: g.date }),
     [countLabel(g.shots.length, "shot"), g.places.size === 1 ? [...g.places][0] : ""].filter(Boolean).join(" · "))).join("");
-  const head = heading(c.settings.title || "Your studio", act("New idea", "newNote", "", "", "pencil") + act("New film", "newFilm", "", "primary", "plus"));
+  const start = c.projectUrl ? link("Return to your project", c.projectUrl, "button primary") :
+    act("Start with your own footage", "newProject", "", "primary", "plus");
+  const head = heading(c.settings.title || "Your studio", c.sample ? start :
+    act("New idea", "newNote", "", "", "pencil") + act("New film", "newFilm", "", "primary", "plus"),
+    c.sample ? "Explore the sample clips and edits. Your own project starts empty." : "");
   if (!lib.all.length && !docs.length && !notes.length && !lib.messages.size)
     return head + panel("Get started", empty("What are you working on?", "Bring in footage, a voice memo or a chat export. You can also start with a blank script.",
       act("Import files", "import", "", "primary") + act("Start a script", "newFilm")));
