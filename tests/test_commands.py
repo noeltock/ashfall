@@ -78,6 +78,11 @@ class AgentCommands(unittest.TestCase):
         received = Workspace(self.root / 'Receiving workspace')
         result = import_project(received, folder)
         doc, mapping = result['document'], result['sources']
+        for entry in json.loads((folder / 'project.json').read_text())['media']:
+            before = folder / entry['file']
+            after = received.root / 'media' / (mapping[entry['id']] + '.mp4')
+            self.assertFalse(before.samefile(after))
+            self.assertEqual(before.read_bytes(), after.read_bytes())
         scene = doc['scenes'][0]
         original = self.film['scenes'][0]
         self.assertEqual(scene['shot'], mapping[original['shot']])

@@ -16,12 +16,12 @@ PHOTO = {'.jpg', '.jpeg', '.png', '.webp'}
 MEDIA = VIDEO | AUDIO | PHOTO
 
 
-def digest(file):
+def digest(file, *, full=False):
     h = hashlib.sha256()
     with file.open('rb') as source:
         for chunk in iter(lambda: source.read(1024 * 1024), b''):
             h.update(chunk)
-    return h.hexdigest()[:32]
+    return h.hexdigest() if full else h.hexdigest()[:32]
 
 
 def run(*args):
@@ -120,7 +120,24 @@ def transcribe(work, key, model, translate=False):
     return subtitles(base.with_suffix('.srt').read_text())
 
 
-def ingest(work, file, name=None, date='', place='', model=None, translate=False, *, camera_offset=0, protection=None):
+def compatible_movie(probe):
+    """Only reuse an ordinary browser-ready movie from a prepared handoff."""
+    # FFmpeg can retain a camera timecode track and full-range 4:2:0 colour.
+    streams = [s for s in probe.get('streams', [])
+               if not (s.get('codec_type') == 'data' and s.get('codec_tag_string') == 'tmcd')]
+    if len(streams) not in (1, 2) or 'mov' not in probe.get('format', {}).get('format_name', '').split(','):
+        return False
+    video = streams[0]
+    if (video.get('codec_name') != 'h264' or video.get('pix_fmt') not in ('yuv420p', 'yuvj420p')
+            or not 0 < video.get('width', 0) <= 1920 or not 0 < video.get('height', 0) <= 1920
+            or video.get('sample_aspect_ratio') not in (None, '1:1')
+            or video.get('disposition', {}).get('attached_pic')
+            or video.get('tags', {}).get('rotate') or any('rotation' in entry for entry in video.get('side_data_list', []))):
+        return False
+    return len(streams) == 1 or streams[1].get('codec_name') == 'aac'
+
+
+def ingest(work, file, name=None, date='', place='', model=None, translate=False, *, camera_offset=0, protection=None, prepared_sha256=None):
     if type(camera_offset) is not int:
         raise ValueError('Use a whole number of seconds for the camera offset.')
     name = Path(name or file.name)
@@ -135,9 +152,12 @@ def ingest(work, file, name=None, date='', place='', model=None, translate=False
     poster = folder / (key + '.jpg')
     still, audio = ext in PHOTO, ext in AUDIO
     previous = work.source('shots', key) or {}
+    probe = {}
     try:
+        fields = (['-format_whitelist', 'mov', '-show_format', '-show_streams'] if prepared_sha256
+                  else ['-show_entries', 'format_tags:stream_tags'])
         probe = json.loads(run('ffprobe', '-v', 'error', '-protocol_whitelist', 'file,pipe',
-                               '-show_entries', 'format_tags:stream_tags', '-of', 'json', str(file)))
+                               *fields, '-of', 'json', str(file)))
         metadata = camera_metadata(probe)
     except (ValueError, TypeError):
         metadata = {'times': [previous['cameraTime']] if previous.get('cameraTime') else [],
@@ -145,6 +165,14 @@ def ingest(work, file, name=None, date='', place='', model=None, translate=False
     dates = filming_day(metadata, date_in(name.stem), date_in(file.parent.name),
                         manual=date, previous=previous, camera_offset=camera_offset)
     changes = previous.get('cuts', [])
+    if prepared_sha256 and not movie.exists() and compatible_movie(probe):
+        # Keep picture and sound bit-for-bit. A separate file survives moving
+        # or changing the handoff directory. Never hard-link to an input.
+        temp = folder / (uuid.uuid4().hex + '.mp4')
+        shutil.copyfile(file, temp)
+        if digest(temp, full=True) != prepared_sha256:
+            raise ValueError('The project movie changed while it was being copied.')
+        temp.replace(movie)
     if not movie.exists():
         temp = folder / (uuid.uuid4().hex + '.mp4')
         cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-protocol_whitelist', 'file,pipe',

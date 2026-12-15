@@ -1,6 +1,5 @@
 """Selected editable versions with prepared media and no external source resolver."""
 import copy
-import hashlib
 import json
 import math
 from pathlib import Path, PurePosixPath
@@ -18,11 +17,7 @@ SOURCE_FIELDS = ('file', 'title', 'duration', 'date', 'fieldDate', 'recorded', '
 
 
 def checksum(path):
-    value = hashlib.sha256()
-    with path.open('rb') as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
-            value.update(chunk)
-    return value.hexdigest()
+    return digest(path, full=True)
 
 
 def inside(root, name):
@@ -74,7 +69,7 @@ def export_project(work, key, rev, destination):
         filename = 'media/' + row['id'] + '.mp4'
         shutil.copyfile(path, target / filename)
         media.append({'id': row['id'], 'source': row.get('source') or row['id'],
-                      'file': filename, 'sha256': checksum(target / filename),
+                      'file': filename, 'sha256': checksum(target / filename), 'prepared': True,
                       'metadata': {k: copy.deepcopy(row[k]) for k in SOURCE_FIELDS if k in row}})
     document = copy.deepcopy(doc)
     document.pop('saved', None)
@@ -141,9 +136,10 @@ def import_project(work, folder):
     mapping, source_map = {}, {}
     for entry, path in checked:
         # Use the normal importer to prepare browser playback and content IDs.
-        row = work.source('shots', digest(path))
+        row = work.source('shots', entry['sha256'][:32])
         if row is None:
-            row = ingest(work, path)
+            prepared = entry['sha256'] if entry.get('prepared') is True else None
+            row = ingest(work, path, prepared_sha256=prepared)
             metadata = {k: copy.deepcopy(v) for k, v in entry['metadata'].items() if k in SOURCE_FIELDS}
             row.update(metadata)
             row['source'] = row['id']
