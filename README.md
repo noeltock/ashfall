@@ -51,7 +51,9 @@ The 12.8-second film uses three silent clips of Nari. The courtyard clip in Fiel
 
 ![Ashfall running the three-shot practice film in Cut view](docs/art/practice.png)
 
-Press Control-C to stop the server. Run the same command to return to your practice film. For your own footage, start with `uv run --locked ashfall open`. The two workspaces live separately under `~/Ashfall`. The [filmmaker’s guide](FIELD.md) covers pip installation, folder imports, captions, narration, music and recovery.
+Ready for your footage? Go to **Home → Start with your own footage**. Name the project and choose your files. The **Sample project** badge disappears, and the practice film stays in its own folder.
+
+Press Control-C to stop the session. To reopen a project named River, run `uv run --locked ashfall open --workspace ~/Ashfall/River`. Run `uv run --locked ashfall demo` to return to the sample. The [filmmaker’s guide](FIELD.md) covers pip installation, folder imports, captions, narration, music and recovery.
 
 ## Bring a real story
 

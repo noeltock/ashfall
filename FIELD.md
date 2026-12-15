@@ -18,7 +18,9 @@ Open [Ashfall](http://127.0.0.1:8779/field/). **The purple ring** is a 12.8-seco
 2. Open **The purple ring** under **Films**. Switch to **Cut**, choose the last shot and select **Try as opening**. You now have two versions to work with.
 3. Choose **Play cut**. Adjust the in and out points or split at the playhead. **Export** saves an MP4. Open it in **Screening room**, add a note and choose **Edit this shot**.
 
-Press Control-C in the terminal to stop the server. The sample command leaves populated workspaces alone. If you already tried an earlier demo, run `uv run --locked ashfall demo --workspace ~/Ashfall/Nari` to open a fresh copy. To start fresh, use `uv run --locked ashfall open`. This opens a separate workspace under `~/Ashfall/Studio`. Reuse any `--workspace` folder to return to it. Another port, such as `--port 8780`, lets you open a second project.
+The **Sample project** badge stays beside the workspace name while you explore. Choose **Home → Start with your own footage** to name a new folder and open Import. Use a new name, even if you already have a folder of originals. Ashfall keeps the sample and your practice edits separate.
+
+Press Control-C in the terminal to stop the session. Reopen your project with `uv run --locked ashfall open --workspace "~/Ashfall/My film"`, substituting your project name. The sample command leaves populated workspaces alone. If you already tried an earlier demo, run `uv run --locked ashfall demo --workspace ~/Ashfall/Nari` to open a fresh copy. To start fresh, use `uv run --locked ashfall open`. This opens a separate workspace under `~/Ashfall/Studio`. Reuse any `--workspace` folder to return to it. Another port, such as `--port 8780`, lets you open a second project.
 
 ### Install with pip
 
