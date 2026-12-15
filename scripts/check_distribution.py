@@ -40,7 +40,9 @@ def check(folder):
                     raise ValueError(f'Unexpected package file {name}')
                 if path.suffix.lower() in {'.png', '.jpg', '.jpeg', '.webp'} and (
                         path.parts[-3:-1] != ('docs', 'art') or path.name not in {
-                            'board.jpg', 'cover.jpg', 'log.jpg', 'library.jpg', 'versions.jpg', 'practice.png'}):
+                            'afterprint.png', 'rescue.webp', 'words.webp', 'privacy.webp', 'day.webp',
+                            'board.webp', 'edit.webp', 'day-app.webp', 'board-app.webp', 'practice-app.webp',
+                            'practice.png'}):
                     raise ValueError(f'Unreviewed picture {name}')
             if expected:
                 raise ValueError(f'Missing practice assets {sorted(expected)}')

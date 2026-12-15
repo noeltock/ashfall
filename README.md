@@ -1,4 +1,4 @@
-# Ashfall
+# <img src="docs/art/afterprint.png" width="44" height="44" align="absmiddle" alt="" /> Ashfall
 
 **An open-source, agentic video editor for humanitarian filmmakers.** Tell your agent what you filmed. Get a rough cut you can watch, rearrange and finish on your computer.
 
@@ -18,35 +18,47 @@ if we have Telegram chats, photos, notes or anything else that might
 help you piece together what happened. Then make a first cut we can edit.
 ```
 
-Already in Ashfall? Choose **Get started** for a prompt linked to your open studio. [Prepare your material](FIELD.md#prepare-your-material) or [explore a sample film](#try-a-film).
+Already in Ashfall? Choose **Get started** for your studio’s prompt. [Prepare your material](FIELD.md#prepare-your-material) or [explore a sample film](#try-a-film).
 
-![A rescue team carries a dog to a waiting crate in Ukraine. One team member’s face is pixelated.](docs/art/cover.jpg)
+## From the field to a first cut
 
-Ashfall grew out of filming dog rescues in Ukraine. In the [practice film](#try-a-film), you get to choose where Nari’s story starts. Do we meet her at the shelter gate or in the grass with a purple ring?
+We built Ashfall to edit dog rescue footage from Ukraine. The first three images show that footage in reconstructed editor views. Click the last three to see [The purple ring](#try-a-film) in the editor.
 
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/art/log.jpg" alt="Field log player and filmstrip showing a rescuer carrying a dog past a blue door" />
-<br><br><strong>Rebuild the day</strong><br>
-Bring camera times, places and Telegram messages together. Follow a clip shared the next morning back to the day it was filmed.
+<a href="docs/art/rescue.webp"><img src="docs/art/rescue.webp" width="100%" alt="A rescuer carries a dog towards a crate, with the playhead at 04:20 in the filmstrip" /></a>
+<br><br><strong>Find the moment</strong><br>
+Scan the frames around the rescue. Mark where the shot starts and ends, then keep it for the cut.
 </td>
 <td width="50%" valign="top">
-<img src="docs/art/library.jpg" alt="A search for grass finds two takes. The closer shot shows the purple ring." />
-<br><br><strong>Find the moment</strong><br>
-Search footage, transcripts and notes. Compare two takes, mark the seconds you want and keep them for the cut.
+<a href="docs/art/words.webp"><img src="docs/art/words.webp" width="100%" alt="The subtitle “Lift your end a little higher” matches the selected line in the transcript" /></a>
+<br><br><strong>Search by what was said</strong><br>
+Find a line in the transcript and jump to the recording. Listen back as the team lifts the carrier.
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/art/board.jpg" alt="Three storyboard frames of Nari with the six-second closing shot selected" />
-<br><br><strong>Shape the story</strong><br>
-Pair each line of a script with a shot. Try a different opening in a copy, or cut away to the action while a voice continues.
+<a href="docs/art/privacy.webp"><img src="docs/art/privacy.webp" width="100%" alt="A pixelated face above the mask track and timed subtitles" /></a>
+<br><br><strong>Protect a face</strong><br>
+Mark the frames that need a mask. Check the protected copy before you bring it into the edit.
 </td>
 <td width="50%" valign="top">
-<img src="docs/art/versions.jpg" alt="Two versions in the screening room and a note at the moment Nari looks up" />
-<br><br><strong>Watch the difference</strong><br>
-Switch between exports at the same second. Leave a note on a frame and go straight back to that shot in the edit.
+<a href="docs/art/day-app.webp"><img src="docs/art/day.webp" width="100%" alt="Nari in the grass beside a Telegram message sent the following day" /></a>
+<br><br><strong>Rebuild the day</strong><br>
+A clip arrives on Telegram the next morning. Find it alongside the rest of the footage from the day it was filmed.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/art/board-app.webp"><img src="docs/art/board.webp" width="100%" alt="Three shots of Nari in the storyboard with the closing shot selected" /></a>
+<br><br><strong>Choose the opening</strong><br>
+Do we meet Nari at the shelter gate or playing in the grass? Put the shots in order and write a line for each one.
+</td>
+<td width="50%" valign="top">
+<a href="docs/art/practice-app.webp"><img src="docs/art/edit.webp" width="100%" alt="Nari looks up beside the three shots in the cut" /></a>
+<br><br><strong>Try another cut</strong><br>
+Open a second cut with the purple ring. Compare both versions at the same second in the screening room.
 </td>
 </tr>
 </table>
@@ -65,7 +77,7 @@ The sample opens in your browser. In **Films → The purple ring → Cut**, choo
 
 The 12.8-second film uses three silent clips of Nari. The courtyard clip in Field log shows a different rescue. Dates, places and messages are examples. If you already have a practice project, use `uv run --locked ashfall demo --workspace ~/Ashfall/Nari` for a fresh copy.
 
-![Ashfall running the three-shot practice film in Cut view](docs/art/practice.png)
+![The purple ring in Ashfall’s Cut view, with Nari in the player and the three shots in sequence](docs/art/practice-app.webp)
 
 Choose **Get started → Copy prompt**. Tell your agent where your footage is and what story you want to tell. Your agent can create a separate project and leave the sample intact.
 
