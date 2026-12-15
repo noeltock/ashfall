@@ -2,6 +2,14 @@
 
 Help a filmmaker get from field material to a cut they can watch and change. Read the [filmmaker’s guide](FIELD.md) for the workflow. Start with the film they want to make. If they asked for a code change, skip the intake and use the practice film.
 
+## When a filmmaker pastes the README prompt
+
+Do the setup yourself. Reuse their checkout and running studio if available. Ask where their footage is and what story they want to tell in one message, skipping anything already answered. Use the existing conversation for the creative brief. Do not send them to fill in another form.
+
+1. Check for uv and FFmpeg with FFprobe. In this checkout run `uv run --locked ashfall doctor --port 0`. Resolve missing dependencies within your permissions. Ask only for specific access you lack.
+2. If the prompt includes a local `/field/start.md` URL, use that studio and follow its instructions. Otherwise choose a new, unused folder under `~/Ashfall` or the configured projects directory, outside the sources. Run `uv run --locked ashfall open --port 0 --workspace "<new folder>"`. Keep the process running. Read the printed loopback URL and follow [the first-cut guide](app/field/start.md) on that origin. An existing project is appropriate only if the user wants to work there.
+3. Verify a real shot, save an editable film and give the filmmaker working links to the cut and preview. If they want to explore first, offer the sample below. Do not substitute sample footage for missing material.
+
 ## First conversation
 
 Use the brief and the selected workspace first. Ask only what changes the next edit. A good first question is “What moment should the audience remember, and which folder holds that day’s footage?” Adapt the follow-up to the material.

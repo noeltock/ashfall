@@ -1,26 +1,24 @@
 # Ashfall
 
-A local filmmaking studio for documentary and humanitarian work. Bring a question, a folder of recordings or a conversation. Find the moments that tell the story, try them against a script and watch a cut.
+For an agent-led start, copy [the README prompt](README.md#start-with-your-agent) into your usual local agent. If the studio is running, choose **Get started → Copy prompt** instead. Paste it in chat and tell the agent what you filmed. Keep the studio open while you work.
 
 ## Try a film
 
 Use a current desktop browser on the same computer. You need Python 3.10 or newer, FFmpeg with FFprobe and the libx264 encoder, and Pillow for the practice film, titles and captions. From the unpacked folder on macOS or Linux, run
 
 ```sh
-uv sync --locked
-uv run --locked ashfall doctor
-uv run --locked ashfall demo
+uv run --locked ashfall demo --browser
 ```
 
-Open [Ashfall](http://127.0.0.1:8779/field/). **The purple ring** is a 12.8-second practice film. Three silent clips follow Nari from the shelter to the grass. The courtyard clip shows a different dog and stays outside the cut. We wrote the messages and chose example dates and places for the exercise.
+Ashfall opens a free local port and prints the address in your terminal. Open that address if your browser doesn’t launch. **The purple ring** is a 12.8-second practice film. Three silent clips follow Nari from the shelter to the grass. The courtyard clip shows a different dog and stays outside the cut. We wrote the messages and chose example dates and places for the exercise.
 
 1. Open **Field log** on 8 June and read the message posted on 9 June. Search **Library** for `grass`. Which of the two shots shows the ring?
 2. Open **The purple ring** under **Films**. Switch to **Cut**, choose the last shot and select **Try as opening**. You now have two versions to work with.
 3. Choose **Play cut**. Adjust the in and out points or split at the playhead. **Export** saves an MP4. Open it in **Screening room**, add a note and choose **Edit this shot**.
 
-The **Sample project** badge stays beside the workspace name while you explore. Choose **Home → Start with your own footage** to name a new folder and open Import. Use a new name, even if you already have a folder of originals. Ashfall keeps the sample and your practice edits separate.
+The **Sample project** badge stays beside the workspace name while you explore. Choose **Get started → Set up manually → Create project** to name a new folder and open Import. Use a new name, even if you already have a folder of originals. Ashfall keeps the sample and your practice edits separate.
 
-Press Control-C in the terminal to stop the session. Reopen your project with `uv run --locked ashfall open --workspace "~/Ashfall/My film"`, substituting your project name. The sample command leaves populated workspaces alone. If you already tried an earlier demo, run `uv run --locked ashfall demo --workspace ~/Ashfall/Nari` to open a fresh copy. To start fresh, use `uv run --locked ashfall open`. This opens a separate workspace under `~/Ashfall/Studio`. Reuse any `--workspace` folder to return to it. Another port, such as `--port 8780`, lets you open a second project.
+Press Control-C in the terminal to stop the session. Reopen your project with `uv run --locked ashfall open --browser --workspace "$HOME/Ashfall/My film"`, substituting your project name. The sample command leaves populated workspaces alone. If you already tried an earlier demo, run `uv run --locked ashfall demo --workspace ~/Ashfall/Nari` to open a fresh copy. To start fresh, use `uv run --locked ashfall open`. This opens a separate workspace under `~/Ashfall/Studio`. Reuse any `--workspace` folder to return to it. Another port, such as `--port 8780`, lets you open a second project.
 
 ### Install with pip
 

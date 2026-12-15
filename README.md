@@ -1,6 +1,18 @@
 # Ashfall
 
-**An open-source filmmaking studio for humanitarian teams.** Turn field recordings, voice notes and team chats into a film you can watch and recut. Work locally, on your own or with an agent.
+**An open-source, agentic video editor for humanitarian filmmakers.** Tell your agent what you filmed. Get a rough cut you can watch, rearrange and finish on your computer.
+
+## Start with your agent
+
+Paste this into Codex, Claude Code or any agent that can run commands and read files on your computer.
+
+```text
+Use my local Ashfall checkout or install https://github.com/noeltock/ashfall.
+Follow AGENTS.md. Ask where my footage is and what story I want to tell.
+Make a first cut I can edit.
+```
+
+Already in Ashfall? Choose **Get started** for a prompt linked to your open studio. [Explore a sample film](#try-a-film) or [set up manually](FIELD.md#try-a-film).
 
 ![A rescue team carries a dog to a waiting crate in Ukraine. One team member’s face is pixelated.](docs/art/cover.jpg)
 
@@ -35,23 +47,21 @@ Switch between exports at the same second. Leave a note on a frame and go straig
 
 ## Try a film
 
-This is a **source alpha** for desktop browsers. Start with [uv](https://docs.astral.sh/uv/getting-started/installation/), Git and [FFmpeg](https://ffmpeg.org/download.html) with FFprobe, libx264 and AAC. The first setup installs Python dependencies. Basic editing runs locally without an account, model download, Node or container.
+This **source alpha** runs in a desktop browser. For manual setup, install [uv](https://docs.astral.sh/uv/getting-started/installation/), Git and [FFmpeg](https://ffmpeg.org/download.html) with FFprobe, libx264 and AAC. From the Ashfall folder, only the last command is needed.
 
 ```sh
 git clone https://github.com/noeltock/ashfall.git
 cd ashfall
-uv sync --locked
-uv run --locked ashfall doctor
-uv run --locked ashfall demo
+uv run --locked ashfall demo --browser
 ```
 
-Open [Ashfall on this computer](http://127.0.0.1:8779/field/). In **Films → The purple ring → Cut**, choose **Play cut**. Export the film, select the last shot and choose **Try as opening**. Export that copy and compare both versions in **Screening room**.
+The sample opens in your browser. In **Films → The purple ring → Cut**, choose **Play cut**. Export the film, select the last shot and choose **Try as opening**. Export that copy and compare both versions in **Screening room**.
 
 The 12.8-second film uses three silent clips of Nari. The courtyard clip in Field log shows a different rescue. Dates, places and messages are examples. If you already have a practice project, use `uv run --locked ashfall demo --workspace ~/Ashfall/Nari` for a fresh copy.
 
 ![Ashfall running the three-shot practice film in Cut view](docs/art/practice.png)
 
-Ready for your footage? Go to **Home → Start with your own footage**. Name the project and choose your files. The **Sample project** badge disappears, and the practice film stays in its own folder.
+Choose **Get started** to copy the prompt for your agent, or expand **Set up manually** to import files yourself. Your footage goes into a separate project.
 
 Press Control-C to stop the session. To reopen a project named River, run `uv run --locked ashfall open --workspace ~/Ashfall/River`. Run `uv run --locked ashfall demo` to return to the sample. The [filmmaker’s guide](FIELD.md) covers pip installation, folder imports, captions, narration, music and recovery.
 
@@ -85,7 +95,7 @@ Point your agent at [AGENTS.md](AGENTS.md) and the workspace you choose. A brief
 
 > Find the shot with the purple ring. Try opening with it and hold until Nari looks up. Keep the original cut and give me an editable copy and an MP4 to compare.
 
-The [agent commands](docs/AGENT-CLI.md) use the same project revisions as the browser. An agent can search, duplicate a saved revision, transfer a project, render and inspect the result. Editorial decisions stay in editable drafts.
+The [first-cut guide](app/field/start.md) works with the running studio. The [agent commands](docs/AGENT-CLI.md) use the same project revisions as the browser. An agent can search, duplicate a saved revision, transfer a project, render and inspect the result. Editorial decisions stay in editable drafts.
 
 ## Build with us
 
