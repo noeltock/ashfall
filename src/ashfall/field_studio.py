@@ -29,11 +29,14 @@ def main():
     if sys.argv[1:2] == ['speech']:
         from .speech import dispatch
         return dispatch(sys.argv[1:])
+    if sys.argv[1:2] == ['people']:
+        from .people import dispatch
+        return dispatch(sys.argv[1:])
     from .commands import COMMANDS, dispatch
     if sys.argv[1:2] and sys.argv[1] in COMMANDS:
         return dispatch(sys.argv[1:])
     parser = argparse.ArgumentParser(prog='ashfall', description=__doc__,
-        epilog='Project commands (use COMMAND --help): ' + ', '.join(sorted(COMMANDS | {'speech'})))
+        epilog='Project commands (use COMMAND --help): ' + ', '.join(sorted(COMMANDS | {'people'} | {'speech'})))
     parser.add_argument('action', nargs='?', choices=['open', 'demo', 'doctor', 'import'], default='open')
     parser.add_argument('--json', action='store_true', help='Machine-readable results for doctor and import')
     parser.add_argument('--dry-run', action='store_true', help='List the import scope without writing files')
