@@ -25,6 +25,8 @@ def loopback(value):
 
 class StudioHandler(SimpleHTTPRequestHandler):
     standalone = True
+    # The local agent guide should also open as readable text in a browser.
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.md': 'text/plain; charset=utf-8'}
 
     def parse_request(self):
         if not super().parse_request():
