@@ -32,9 +32,9 @@ export async function research(c, q, story = "") {
     <span>${esc(pack.label)} · ${esc(pack.version)}${pack.updateAvailable ? " · Updated advice available" : ""}</span></label>`).join("");
   dialog("Editing notes", field("Find guidance", "query", q, 0, "Opening, sound, pacing, a spoken phrase…") +
     `<p class="meta">Draft advice. Compare the context and keep the reading you prefer. Search never rewrites a transcript, caption or cut.</p>
-    <details><summary>Terminology packs</summary><div class="stack">${packs}
-    <p class="meta">${data.packsEditable === false ? "Pack choices come from your local profile. Change them in the workspace's knowledge/profile.json file." : "Save a choice for this project, including the displayed pack version. Uncheck both to use neither."}</p></div></details>
-    <div class="rail">${matches || "<p>No matching notes. Try a shorter phrase.</p>"}</div>`, "Save packs and search", async ({ query }) => {
+    <section class="inline-group"><h3>Terminology packs</h3>${packs}
+    <p class="meta">${data.packsEditable === false ? "Pack choices come from your local profile. Change them in the workspace's knowledge/profile.json file." : "Save a choice for this project, including the displayed pack version. Uncheck both to use neither."}</p></section>
+    <div class="rail note-results">${matches || "<p>No matching notes. Try a shorter phrase.</p>"}</div>`, "Save packs and search", async ({ query }) => {
     if (data.packsEditable !== false) {
       const selected = Object.fromEntries([...document.querySelectorAll('#sheet input[name="knowledge-pack"]:checked')]
         .map(el => [el.value, data.packs.find(pack => pack.id === el.value).version]));

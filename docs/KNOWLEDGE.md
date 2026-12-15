@@ -15,7 +15,7 @@ Each entry starts from an observable problem, proposes a reversible edit, explai
 
 ## Choose terminology packs
 
-Open **Search notes and choose packs**, expand **Terminology packs**, select either pack, both or neither, then choose **Save packs and search**. The project records the displayed versions in its normal settings revision. Both packs are off by default. Search a phrase or an English misreading to see context, variants, a suggested reading and a counterexample.
+Open **Search notes and choose packs**. Under **Terminology packs**, select either pack, both or neither, then choose **Save packs and search**. The project records the displayed versions in its normal settings revision. Both packs are off by default. Search a phrase or an English misreading to see context, variants, a suggested reading and a counterexample.
 
 A pack offers draft advice only. It does not alter a source transcript or a saved subtitle, identify a person or confirm an event. A typed subtitle wins. Removing a pack leaves captions and edits unchanged. If bundled advice changes, search labels its current version and shows that an update is available. Saving the selection records acceptance of that displayed version. Search can show the current draft advice before that acceptance and identifies the version it used.
 

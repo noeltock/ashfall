@@ -260,6 +260,11 @@ export async function actions(c, action, id, button) {
     case "openNote": return go("notebook", { id });
     case "openShot": return go("library", { shot: id });
     case "annotate": return annotate(c);
+    case "coordinates": {
+      const gps = shot.gps;
+      return dialog("Recorded coordinates", `<p class="mono">${esc(gps.latitude)}, ${esc(gps.longitude)}</p>
+        ${gps.basis ? `<p class="meta">${esc(gps.basis)}</p>` : ""}`);
+    }
     case "more": {
       const top = $("#matches .rail").scrollTop;
       c.limit += 60;

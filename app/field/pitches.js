@@ -275,10 +275,11 @@ export function pitches(c) {
     ${subjectPool(lead).length !== lead.shots.length ? '<p class="meta">Some clips may show a different subject. They’re still in the source list.</p>' : ""}
     <div class="cluster">${act("Play draft", "playPitch", i, "sm", "play")}${act("Edit a copy","editPitch",i,"sm primary")}
     ${act("Keep idea","notePitch",i,"sm")}</div>
-    <details><summary>${result.dialogue ? "Play individual passages" : "Shot choices and gaps"}</summary>
-    ${draft.scenes.map((s,j)=>row(shotAt(c.lib,s),"playPitchShot",i+"-"+j,false,s.line,s.beat,clock(s.in))).join("")}
+    <section><h4>${result.dialogue ? "Play individual passages" : "Shot choices and gaps"}</h4>
+    <div class="rail short">
+    ${draft.scenes.map((s,j)=>row(shotAt(c.lib,s),"playPitchShot",i+"-"+j,false,s.line,s.beat,clock(s.in))).join("")}</div>
     ${result.missing ? `<p class="copy">${esc(result.missing)}</p>` : ""}
-    ${result.books.length ? `<p class="meta">Notes consulted · ${esc(result.books.join(" · "))}</p>` : ""}</details></article>`).join("");
+    ${result.books.length ? `<p class="meta">Notes consulted · ${esc(result.books.join(" · "))}</p>` : ""}</section></article>`).join("");
   const more = state.limit < state.ideas.length ? act("Show more","moreDialogue","","sm") : "";
   const heading = state.dialogue ? "Dialogue"+(state.query ? " · "+state.query : "")+" ("+state.ideas.length+")" : "Story ideas";
   return panel(heading,drafts + more + state.errors.map(t=>`<p class="copy">${esc(t)}</p>`).join(""),progress);

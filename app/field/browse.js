@@ -81,9 +81,11 @@ function dayDetails(s) {
   const gps = s.gps;
   const hasGps = gps && Number.isFinite(gps.latitude) && Number.isFinite(gps.longitude);
   if (!evidence.length && !hasGps && !s.dayAmbiguous) return "";
-  return `<details class="day-details"><summary>Day details${s.dayAmbiguous ? ' <span class="tag">Dates differ</span>' : ""}</summary>
-    <div class="stack">${evidence.map(line => `<p class="meta">${esc(line)}</p>`).join("")}
-    ${hasGps ? `<details><summary>Recorded coordinates</summary><p class="mono">${esc(gps.latitude)}, ${esc(gps.longitude)}</p>${gps.basis ? `<p class="meta">${esc(gps.basis)}</p>` : ""}</details>` : ""}</div></details>`;
+  return `<section class="inline-group">
+    <div class="cluster"><h3>Day details</h3>${s.dayAmbiguous ? '<span class="tag">Dates differ</span>' : ""}
+      ${hasGps ? act("View coordinates", "coordinates", "", "sm ghost") : ""}</div>
+    ${evidence.map(line => `<p class="meta">${esc(line)}</p>`).join("")}
+  </section>`;
 }
 
 export function player(c, s, at) {

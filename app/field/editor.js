@@ -117,10 +117,10 @@ function trim(c) {
     ${s.fit === "fill" ? `<input class="grow" aria-label="Crop position" data-scene="crop" type="range" min="0" max="1" step="0.01" value="${s.crop ?? 0.5}">` : ""}
     ${option("mute", "Mute")}${option("clean", "Clean sound")}</div>
     <div class="double">${field("Title", "scene.title", s.title, 2)}${field("Caption", "scene.caption", s.caption, 2)}</div>
-    ${s.cues?.length ? `<details><summary>Timed captions · draft (${s.cues.length})</summary>
+    ${s.cues?.length ? `<section class="inline-group"><h3>Timed captions · draft (${s.cues.length})</h3>
       <p class="meta">${s.cueSource !== (s.voice || s).source ? "These cues belong to the previous recording and are hidden." :
         "A scene caption replaces these cues until you clear it."}</p>
-      ${s.cues.map(([a,b,t],i) => field(clock(a) + " – " + clock(b), "cue." + i, t)).join("")}</details>` : ""}
+      <div class="rail short stack">${s.cues.map(([a,b,t],i) => field(clock(a) + " – " + clock(b), "cue." + i, t)).join("")}</div></section>` : ""}
     <div class="cluster">${act("Use script line", "captionLine", "", "sm")}${act("Split at playhead", "split", "", "sm")}
     ${act("Replace shot", "tab", "Script", "sm ghost push")}</div>`, clock(duration(s)));
 }

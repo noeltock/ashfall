@@ -77,10 +77,10 @@ export function briefPanel(c, lead) {
   return panel("Story brief", `${places ? `<p class="meta">${esc(places)}</p>` : ""}
     ${angle !== lead.title ? `<p class="copy">${esc(angle)}</p>` : ""}
     <div>${play}</div>
-    ${gaps.length ? `<details><summary>What’s missing (${gaps.length})</summary>
-      ${gaps.map(t => `<p class="copy">${esc(t)}</p>`).join("")}</details>` : ""}
-    ${related.length ? `<details><summary>Other footage to try</summary>
-      ${related.map(({shot, text}) => row(shot, "relatedPick", shot.id, false, shot.title, text, date(dayOf(shot)))).join("")}</details>` : ""}
+    ${gaps.length ? `<section class="inline-group"><h3>What’s missing (${gaps.length})</h3>
+      ${gaps.map(t => `<p class="copy">${esc(t)}</p>`).join("")}</section>` : ""}
+    ${related.length ? `<section><h3>Other footage to try</h3>
+      ${related.map(({shot, text}) => row(shot, "relatedPick", shot.id, false, shot.title, text, date(dayOf(shot)))).join("")}</section>` : ""}
     <div class="cluster">${tools}</div>`, f?.notebook ? "From your notes" : f ? "Board and edit notes" : "From the field");
 }
 
