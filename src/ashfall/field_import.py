@@ -1,0 +1,190 @@
+"""Import local sources into a portable workspace. Originals stay where they are."""
+import datetime as dt
+import hashlib
+import json
+import math
+import re
+import shutil
+import subprocess
+import uuid
+from pathlib import Path
+
+VIDEO = {'.mp4', '.mov', '.m4v', '.webm', '.mkv', '.mts', '.avi'}
+AUDIO = {'.wav', '.mp3', '.m4a', '.ogg', '.opus', '.flac'}
+PHOTO = {'.jpg', '.jpeg', '.png', '.webp'}
+MEDIA = VIDEO | AUDIO | PHOTO
+
+
+def digest(file):
+    h = hashlib.sha256()
+    with file.open('rb') as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            h.update(chunk)
+    return h.hexdigest()[:32]
+
+
+def run(*args):
+    try:
+        result = subprocess.run(args, capture_output=True, text=True, check=True)
+    except FileNotFoundError as exc:
+        raise ValueError(f'Install {args[0]} and try again.') from exc
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(f'{args[0]} could not read this file. Check its format and try again.') from exc
+    return result.stdout
+
+
+def date_in(text):
+    for match in re.finditer(r'(?<!\d)(?:(20\d\d)[./_-]?(\d\d)[./_-]?(\d\d)|(\d{1,2})[./-](\d{1,2})[./-](20\d\d))(?!\d)', text):
+        y, m, d, day, month, year = match.groups()
+        try:
+            return dt.date(int(y or year), int(m or month), int(d or day)).isoformat()
+        except ValueError:
+            continue
+    return ''
+
+
+def messages(data, name):
+    """Telegram Desktop JSON or a list of {date, text, from?, place?, file?}."""
+    if isinstance(data, dict):
+        name = str(data.get('name') or name)
+        data = data.get('messages')
+    if not isinstance(data, list):
+        raise ValueError('Choose a chat export with a messages list.')
+    result = []
+    for i, item in enumerate(data):
+        if not isinstance(item, dict) or item.get('type', 'message') != 'message':
+            continue
+        text = item.get('text') or ''
+        if isinstance(text, list):
+            text = ''.join(str(t.get('text', '') if isinstance(t, dict) else t) for t in text)
+        posted = str(item.get('date', ''))
+        key = f"{name}/{posted}/{item.get('id', i)}"
+        result.append({'id': hashlib.sha256(key.encode()).hexdigest()[:24], 'chat': name,
+                       'posted': posted, 'date': date_in(posted), 'text': str(text),
+                       'from': str(item.get('from') or ''), 'place': str(item.get('place') or ''),
+                       'file': Path(str(item.get('file') or item.get('photo') or '')).name})
+    if not result:
+        raise ValueError('No messages found in the chat export.')
+    return result
+
+
+def related(rows):
+    """A date in a caption may explain an upload batch. Keep the posting date independent."""
+    last = {}
+    for row in sorted(rows, key=lambda m: m['posted']):
+        key = (row['chat'], row['from'])
+        try:
+            at = dt.datetime.fromisoformat(row['posted'].replace('Z', '+00:00')).timestamp()
+        except ValueError:
+            at = None
+        mentioned = date_in(row['text'])
+        if mentioned:
+            row.update(suggested=mentioned, reason='Date in the message')
+            if at and row['file'] and row['from']:
+                last[key] = (at, row)
+        elif at and row['file'] and key in last:
+            when, other = last[key]
+            if 0 <= at - when <= 60:
+                row.update(suggested=other['suggested'], reason='Caption on a nearby upload from the same sender',
+                           context=other['id'])
+    return rows
+
+
+def subtitles(text):
+    def seconds(stamp):
+        parts = stamp.replace(',', '.').split(':')
+        return round(sum(float(p) * 60 ** i for i, p in enumerate(reversed(parts))), 3)
+    lines = []
+    for block in re.split(r'\n\s*\n', text.replace('\r', '')):
+        match = re.search(r'([\d:]+[.,]\d+)\s*-->\s*([\d:]+[.,]\d+)[^\n]*\n(.+)', block, re.S)
+        if match:
+            a, b = map(seconds, match.groups()[:2])
+            if 0 <= a < b:
+                lines.append([a, re.sub('<[^>]+>', '', match[3]).strip(), b])
+    if not lines:
+        raise ValueError('No timed speech found. Use SRT or WebVTT.')
+    return lines
+
+
+def transcribe(work, key, model, translate=False):
+    base = work.root / 'speech' / uuid.uuid4().hex
+    base.parent.mkdir(exist_ok=True)
+    run('ffmpeg', '-v', 'error', '-nostdin', '-i', str(work.root / 'media' / (key + '.mp4')),
+        '-vn', '-ar', '16000', '-ac', '1', str(base.with_suffix('.wav')))
+    if not shutil.which('whisper-cli'):
+        raise ValueError('Install whisper-cli to transcribe recordings, or import them without a model.')
+    priority = ['nice', '-n', '19'] if shutil.which('nice') else []
+    run(*priority, 'whisper-cli', '-m', str(model), '-l', 'auto', '-osrt', '-of', str(base),
+        *(['-tr'] if translate else []), '-f', str(base.with_suffix('.wav')))
+    return subtitles(base.with_suffix('.srt').read_text())
+
+
+def ingest(work, file, name=None, date='', place='', model=None, translate=False):
+    name = Path(name or file.name)
+    ext = name.suffix.lower()
+    if ext not in MEDIA:
+        raise ValueError('Choose a recording, photo or audio file.')
+    key = digest(file)
+    folder = work.root / 'media'
+    folder.mkdir(exist_ok=True)
+    movie = folder / (key + '.mp4')
+    poster = folder / (key + '.jpg')
+    still, audio = ext in PHOTO, ext in AUDIO
+    previous = work.source('shots', key) or {}
+    changes = previous.get('cuts', [])
+    if not movie.exists():
+        temp = folder / (uuid.uuid4().hex + '.mp4')
+        cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-protocol_whitelist', 'file,pipe',
+               '-format_whitelist', 'mov,matroska,webm,mpegts,avi,mp3,wav,ogg,flac,aac,image2,jpeg_pipe,png_pipe,webp_pipe']
+        if still:
+            cmd.extend(['-loop', '1'])
+        cmd.extend(['-i', str(file)])
+        if audio:
+            cmd.extend(['-f', 'lavfi', '-i', 'color=c=0x1f2226:s=1280x720:r=25', '-shortest', '-map', '1:v', '-map', '0:a:0'])
+        else:
+            cmd.extend(['-map', '0:v:0', '-map', '0:a:0?'])
+        if still:
+            cmd.extend(['-t', '5'])
+        filters = "scale=w='min(1920,iw)':h='min(1920,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1"
+        if not audio and not still:
+            filters += ',scdet=threshold=11,metadata=mode=print:key=lavfi.scd.time:file=-'
+        report = run(*cmd, '-vf', filters,
+            '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-threads', '3', '-pix_fmt', 'yuv420p',
+            '-c:a', 'aac', '-movflags', '+faststart', str(temp))
+        changes = [float(t) for t in re.findall(r'lavfi\.scd\.time=([0-9.]+)', report)]
+        temp.replace(movie)
+    info = json.loads(run('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'json', str(movie)))
+    duration = float(info['format']['duration'])
+    if not poster.exists() and not audio:
+        run('ffmpeg', '-nostdin', '-v', 'error', '-ss', str(min(1, duration / 4)), '-i', str(movie),
+            '-frames:v', '1', '-vf', 'scale=480:-2', str(poster))
+    if not math.isfinite(duration) or duration <= 0:
+        raise ValueError('Could not determine a duration for this source.')
+    strip = folder / (key + '-strip.jpg')
+    if not (audio or still or strip.exists()) and duration >= 1:
+        # Sample uniformly, including the last twelfth. Each strip is a single request.
+        step = duration / 12
+        run('ffmpeg', '-v', 'error', '-nostdin', '-threads', '2', '-i', str(movie), '-an',
+            '-vf', f'fps=1/{step:.7f},scale=144:82:force_original_aspect_ratio=decrease,'
+                   'pad=144:82:(ow-iw)/2:(oh-ih)/2,tile=12x1',
+            '-frames:v', '1', str(strip))
+    lines = previous.get('lines', [])
+    sidecar = next((file.with_suffix(s) for s in ('.srt', '.vtt') if file.with_suffix(s).is_file()), None)
+    if sidecar:
+        lines = subtitles(sidecar.read_text(encoding='utf-8-sig'))
+    elif model and not still and not lines:
+        lines = transcribe(work, key, model, translate)
+    stamp = date or previous.get('date') or date_in(name.stem) or date_in(file.parent.name)
+    if not stamp and not still:
+        created = run('ffprobe', '-v', 'error', '-protocol_whitelist', 'file,pipe', '-show_entries',
+                      'format_tags=creation_time', '-of', 'default=nw=1:nk=1', str(file))
+        stamp = date_in(created)
+    row = {'id': key, 'file': name.name, 'title': name.stem.replace('_', ' '), 'duration': duration,
+           'date': stamp, 'place': place or previous.get('place', ''), 'lines': lines, 'in': 0, 'out': duration,
+           'kind': 'Audio' if audio else 'Photo' if still else 'Video',
+           'video': '/field/media/' + movie.name, 'poster': '' if audio else '/field/media/' + poster.name}
+    if strip.exists():
+        row['strip'] = '/field/media/' + strip.name
+    row['cuts'] = [t for t in changes if .15 < t < duration - .15]
+    work.add_sources('shots', [row])
+    return row
