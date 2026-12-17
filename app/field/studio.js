@@ -4,9 +4,9 @@ if (import.meta.env) {
   import("@fontsource-variable/geist-mono");
 }
 import { onboarding } from "./onboarding.js";
-import { preferences, memoryPanel } from "./preferences.js";
-import { shelfPanel } from "./knowledge.js";
-import { $, act, clock, download, esc, field, heading, icon, link, options, panel, path } from "./ui.js";
+import { preferences } from "./preferences.js";
+import { settings, showSetup, updateSetting } from "./settings.js";
+import { $, act, clock, download, esc, icon, link, path, switchTab } from "./ui.js";
 import { loadPlayer } from "./playback.js";
 import { cutKeys, disposeCut, mountCut } from "./cutroom.js";
 import { api, drafts } from "./workspace.js";
@@ -16,7 +16,7 @@ import { controls, editor, monitor, updateMatches } from "./editor.js";
 import { readyScreen, screening, versionRows } from "./screening.js";
 import { actions, importFiles, pollJob } from "./actions.js";
 
-import { discover, leadRows, pictureTools } from "./discover.js";
+import { discover, leadRows } from "./discover.js";
 
 const views = {
   home: ["Home", "dashboard"], library: ["Library", "layers"], discover: ["Discover", "search"], log: ["Field log", "missions"],
@@ -56,34 +56,6 @@ function nav() {
   $(".crumbs").innerHTML = link(c.settings.title || "My workspace", "#home", "plain") +
     badge + `<span class="sep">/</span><span>${views[c.view][0]}</span>`;
   document.title = views[c.view][0] + " · Ashfall";
-}
-
-function settings() {
-  c.doc = c.settings;
-  return heading("Settings") + `<div class="double"><div class="stack">
-    ${panel("Workspace", field("Name", "title", c.settings.title, 0, "My workspace") +
-      field("Default location", "place", c.settings.place, 0, "Optional") +
-      `<p class="meta">${c.archive ? "Connected to the existing archive. Studio drafts are saved separately." : "Files and edits stay in this workspace."}</p>`)}
-    ${panel("Shot finder", field("Related words", "aliases", c.settings.aliases, 5, "heating warmth heater\nvan minibus car") +
-      '<p class="meta">Group words that mean the same thing in your footage. Use one line per group. Suggestions use these words when you next open a film.</p>' +
-      field("Picture cues", "cues", c.settings.cues, 3, "supplies = hands unloading bags from a truck") +
-      '<p class="meta">For Match frames, pair a phrase with a picture to look for. Use one pair per line.</p>')}
-    </div><div class="stack">
-    ${panel("New films", `<label class="field"><span class="field-label">Frame</span><select data-edit="ratio">${options(["16:9","4:5","9:16","1:1"], c.settings.ratio)}</select></label>
-      <label class="field"><span class="field-label">Export size</span>
-      <select data-edit="quality">${options([["preview","Preview · 720"],["full","Full size · 1080"]], c.settings.quality)}</select></label>
-      <label class="field"><span class="field-label">Suggested shot length in seconds</span>
-      <select data-edit="shotLength">${options([3, 5, 8, 12, 20], c.settings.shotLength || 5)}</select></label>` +
-      field("Default brief", "brief", c.settings.brief, 4, "Audience, tone and purpose"))}
-    ${memoryPanel(c)}
-    ${shelfPanel(c)}
-    ${panel("Local director", c.director ?
-      '<p>Ready. Discover can propose cuts from pictures. Screening room can review an export.</p>' :
-      '<p>Optional. Connect a local vision model to suggest edits from picture sequences. See the setup guide in the README.</p>')}
-    ${pictureTools(c)}
-    ${panel("Local tools", `<p>${c.ffmpeg ? "FFmpeg and FFprobe are available." : "Install FFmpeg and FFprobe to import media and export films."}</p>` +
-      act("Download workspace notes", "exportNotes", "", "sm"))}
-    </div></div>`;
 }
 
 async function refresh() {
@@ -230,10 +202,9 @@ function input(e) {
     const overlay = $(`[data-overlay="${k}"]`);
     if (overlay) overlay.textContent = el.value;
   } else if (edit) {
-    c.doc[edit] = edit === "shotLength" ? Number(el.value) : el.value;
-    if (edit === "memory") preferences(c).then(m => {
-      if (c.view === "settings") { c.memory = m; draw(); }
-    });
+    c.doc[edit] = edit === "shotLength" ? Number(el.value) :
+      edit === "memory" ? (el.checked ? "on" : "off") : el.value;
+    if (c.doc.kind === "settings") updateSetting(c, edit);
     if (edit === "ratio" && c.doc.kind === "film") draw();
   } else if (scene === "crop") {
     c.doc.scenes[c.index].crop = Number(el.value);
@@ -272,7 +243,18 @@ async function start() {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) for (const [id, p] of c.store.pending) if (!p.error) c.store.flush(id).catch(() => {});
   });
+  function viewChange(e) {
+    const tab = switchTab(e);
+    if (tab?.id === "preferences") {
+      c.params.tab = tab.key;
+      history.replaceState(null, "", path("settings", c.params));
+    }
+  }
+  document.addEventListener("keydown", viewChange);
+  document.addEventListener("click", viewChange);
   document.addEventListener("click", e => {
+    const setup = e.target.closest("[data-setup]");
+    if (setup) return showSetup(setup.dataset.setup);
     const b = e.target.closest("[data-act]");
     if (!b) return;
     warn();

@@ -11,20 +11,6 @@ import { leads, matchingLeads } from "./leads.js";
 import { pitches, prospects } from "./pitches.js";
 import { api } from "./workspace.js";
 
-export function pictureTools(c) {
-  const info = c.pictures;
-  if (!info) return "";
-  const summary = countLabel(info.sources.length, "source") + " indexed";
-  return panel("Picture search", info.installed ?
-    `<p>${summary}. Index new imports after you add footage.</p>
-      <div class="cluster">${act("Index imports", "indexPictures", "", "sm")}${link("Discover →", "#discover", "plain")}</div>` :
-    `<p>Search by what’s in a frame, even without captions. The optional model runs on this computer.</p>
-    <p class="meta">From the studio folder, run these commands once. Then reload this page and choose Index imports.</p>
-    <pre class="commands">python3 -m venv ~/.ashfall/tools/venv
-~/.ashfall/tools/venv/bin/python -m pip install -r requirements-vision.txt
-python3 -m ashfall.field_vision --install</pre>`);
-}
-
 export function chooseMoment(c, i) {
   const hit = c.results.groups[0][i];
   const shot = c.lib.shots.get(hit.id);
@@ -83,7 +69,7 @@ export function discover(c) {
   const bar = ready ? `<form class="cluster picture-query" id="picture-search">
     <input class="grow" type="search" id="picture-query" maxlength="500" aria-label="Describe a picture" placeholder="Describe a picture, like hands passing a box through a window" value="${esc(c.pictureText)}">
     ${act("Search", "findPictures", "", "primary", "search")}</form>` :
-    empty("Search inside your footage", "Add a local picture index to find moments by description or by example.", link("Set up picture search", "#settings"));
+    empty("Search inside your footage", "Add a local picture index to find moments by description or by example.", link("Set up picture search", "#settings?tab=tools"));
   if (!hits) return title + (ready ? bar : "") + threads(c) + (ready ? "" : bar);
   if (!hits.length) return title + bar + empty("No close matches", "Try a visible detail, a place or an action.");
   const hit = hits[c.resultIndex];

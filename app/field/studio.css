@@ -469,3 +469,54 @@
 .tl-audio canvas { display: block; width: 100%; height: 100%; }
 .tl-scrub { cursor: col-resize; touch-action: none; user-select: none; }
 .tl-head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
+
+/* Preferences use one shared reading order. */
+.settings { max-width: 960px; }
+.settings h1 { margin-bottom: var(--space-4); }
+.settings [role=tab] { padding-bottom: var(--space-2); }
+.setting-band {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+  padding-block: var(--space-5);
+}
+.setting-band + .setting-band { border-top: 1px solid var(--line); }
+.setting-band > div:first-child { grid-column: span 4; max-width: 240px; }
+.setting-band > .stack { grid-column: span 8; }
+.setting-band .meta { margin-top: var(--space-1); }
+.setting-band .meta + :is(.button, .cluster, div) { margin-top: var(--space-3); }
+.setting-band :is(legend, .field-label, strong, label[for]) {
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 550;
+}
+.setting-band h2 { font-size: var(--text-lg); }
+.setting-band .value-options input[type=radio] { height: 100%; }
+.choices-ratio, .choices-shotLength { font-family: var(--mono); }
+.choices-ratio { background: transparent; padding: 0; border: 0; gap: var(--space-2); width: 100%; }
+.choices-ratio label {
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 12px 4px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+}
+.choices-ratio label:has(:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface-2));
+  color: var(--accent);
+  box-shadow: none;
+}
+.choices-ratio label:has(:checked)::after { content: "✓"; position: absolute; top: 4px; right: 8px; }
+.choices-ratio span { display: grid; place-items: center; height: 32px; }
+.choices-ratio i { border: 1px solid currentColor; border-radius: 2px; background: color-mix(in srgb,currentColor 7%,transparent); }
+.memory-row { display: flex; gap: var(--gap); align-items: flex-start; justify-content: space-between; }
+.memory-row > div { max-width: 48ch; }
+.memory-row label { cursor: pointer; }
+#sheet .commands { margin: 0; padding: var(--space-3); background: var(--frame); border-radius: var(--radius-sm); }
+@container (max-width: 719px) {
+  .setting-band { display: flex; flex-direction: column; }
+  .setting-band > div:first-child { max-width: none; }
+  .value-options:not(.choices-ratio) label { padding-inline: var(--space-2); }
+}

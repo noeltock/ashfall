@@ -72,3 +72,37 @@ export function download(name, body, type = "text/plain") {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
+
+/** Small, preloaded peer views. Switching keeps the player and form nodes alive. */
+export function tabs(id, label, items, current) {
+  const active = Object.hasOwn(items, current) ? current : Object.keys(items)[0];
+  const buttons = [], panels = [];
+  for (const [key, [name, body]] of Object.entries(items)) {
+    const prefix = id + "-" + key, on = key === active;
+    buttons.push(`<button type="button" role="tab" id="${prefix}-tab" data-tab="${key}"
+      aria-controls="${prefix}" aria-selected="${on}" tabindex="${on ? 0 : -1}">${esc(name)}</button>`);
+    panels.push(`<div id="${prefix}" role="tabpanel" aria-labelledby="${prefix}-tab"${on ? "" : " hidden"}>${body}</div>`);
+  }
+  return `<div class="view-tabs" id="${id}"><div role="tablist" aria-label="${esc(label)}">${buttons.join("")}</div>${panels.join("")}</div>`;
+}
+
+export function switchTab(event) {
+  const target = event.target.closest(".view-tabs [role=tab]");
+  if (!target) return;
+  const list = target.parentElement, buttons = [...list.children];
+  let next = target;
+  if (event.type === "keydown") {
+    const i = buttons.indexOf(target), n = buttons.length;
+    const index = { ArrowRight: (i+1)%n, ArrowLeft: (i+n-1)%n, Home: 0, End: n-1 }[event.key];
+    if (index == null) return;
+    event.preventDefault();
+    next = buttons[index];
+  }
+  for (const b of buttons) {
+    b.setAttribute("aria-selected", String(b === next));
+    b.tabIndex = b === next ? 0 : -1;
+    document.getElementById(b.getAttribute("aria-controls")).hidden = b !== next;
+  }
+  next.focus({ preventScroll: true });
+  return { id: list.parentElement.id, key: next.dataset.tab };
+}

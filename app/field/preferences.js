@@ -1,4 +1,3 @@
-import { esc, options, panel } from "./ui.js";
 import { resolve, shotAt } from "./library.js";
 import { plansFor, recut, retainLocks } from "./adaptive.js";
 import { api } from "./workspace.js";
@@ -16,17 +15,12 @@ export async function preferences(c) {
   }
 }
 
-export function memoryPanel(c) {
-  const m = c.memory;
-  const rhythm = m?.rhythm;
-  const usage = c.settings.memory === "off" ? "New cuts use the workspace settings." :
-    !m ? "No editing history available." :
-    rhythm.opening ? `${m.count} edits · Typical holds of ${rhythm.opening}s at the start, ${rhythm.middle}s in the middle and ${rhythm.ending}s at the end.` :
-    "Three retimed cuts are enough to suggest a rhythm.";
-  return panel("Editing preferences", `<select aria-label="Learn from edits" data-edit="memory">${options([
-    ["on","Offer a cut based on my edits"], ["off","Ignore earlier edits"]], c.settings.memory || "on")}</select>
-    <p class="copy" id="memory-summary">${esc(usage)}</p>
-    <p class="meta">Timing can carry across films. Shot choices and wording stay with the same story. Undoing an edit removes its influence.</p>`);
+export function memorySummary(c) {
+  if (c.settings.memory === "off") return "Suggestions use the workspace defaults. Your edits stay in place.";
+  const rhythm = c.memory?.rhythm;
+  const detail = rhythm?.opening ? `Typical holds are ${rhythm.opening}s at the start, ${rhythm.middle}s in the middle and ${rhythm.ending}s at the end.` :
+    "After three retimed cuts, Ashfall can suggest a rhythm.";
+  return detail + " Timing can carry across films. Words and shots stay with their story.";
 }
 
 // Only the latest changed version of this story can suggest words or footage.

@@ -1,4 +1,4 @@
-import { $, act, esc, field, panel } from "./ui.js";
+import { $, act, esc, field } from "./ui.js";
 import { dialog } from "./dialogs.js";
 import { api } from "./workspace.js";
 
@@ -12,11 +12,11 @@ export function shelfPanel(c) {
   if (!k) return "";
   const p = guidance(c);
   const enabled = (k.packs || []).filter(pack => pack.enabled);
-  return panel("Editing notes", `<p class="copy">Search the editing handbook and your project notes. Optional terminology packs suggest possible readings of speech. Saved captions stay yours.</p>
+  return `<div><strong>${k.count} documents</strong><p class="meta">Search the editing handbook and your project notes. Optional terminology packs suggest possible readings of speech. Saved captions stay yours.</p>
     <p class="meta">First cuts aim for a ${p.opening}s opener and a ${p.ending}s ending. These are starting points you can ignore.</p>
     <p class="meta">${enabled.length} terminology ${enabled.length === 1 ? "pack" : "packs"} enabled. Add private Markdown notes to your workspace's <code>knowledge</code> folder.</p>
     ${k.skipped ? `<p class="meta">${k.skipped} empty or unavailable</p>` : ""}
-    <div>${act("Search notes and choose packs", "knowledge", "opening", "sm")}</div>`, k.count + " documents");
+    <div>${act("Browse notes and packs", "knowledge", "opening", "sm")}</div></div>`;
 }
 
 export async function research(c, q, story = "") {
