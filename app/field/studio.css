@@ -601,7 +601,7 @@
 #pause-edit[hidden] { display: none; }
 .trim-times, .edge-time { display: grid; gap: var(--space-2); grid-template-columns: repeat(2, minmax(0,1fr)); }
 .edge-time { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
-#trim .edge-time input[type=number]:not([type=range]) { padding: 4px 8px; height: var(--control-sm); font: var(--text-sm) var(--mono); }
+#trim .edge-time input { padding: 4px 8px; height: var(--control-sm); font: var(--text-sm) var(--mono); }
 #inspector { border: 1px solid var(--line); background: var(--surface-2); border-radius: var(--radius-md); overflow: hidden; }
 #inspector [role=tablist] { padding-inline: var(--space-3); gap: var(--gap); background: var(--hover); font-size: var(--text-sm); }
 #inspector [role=tab] { outline-offset: -2px; }
@@ -640,3 +640,29 @@
 #inspector .shot-line { font-size: var(--text-sm); }
 #inspector .field { gap: var(--space-1); }
 #inspector .check { min-height: var(--control-sm); }
+
+/* Keep the export destination beside its action and out of the film title. */
+.fs-head:has(.film-actions) > .cluster { flex-shrink: 0; }
+.fs-head [data-edit=destination] { width: clamp(180px, 26cqw, 322px); }
+@container (max-width: 974px) {
+  .desk .fs-head:has(.film-actions) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+  .fs-head:has(.film-actions) > div:first-child {
+    display: flex;
+    gap: var(--space-3);
+    align-items: baseline;
+    min-width: 0;
+  }
+  .fs-head:has(.film-actions) .meta { flex: none; max-width: 54%; }
+  .desk .fs-head:has(.film-actions) > .cluster { justify-content: flex-start; }
+  .desk .fs-head [data-edit=destination] { margin-left: auto; width: min(315px, calc(100% - 440px)); }
+  .desk .page-body:has(.cut-desk) .fs-head { margin-bottom: var(--space-3); }
+  .cut-desk + .panel .panel-h { padding-block: var(--space-1); }
+  .cut-desk + .panel .tl-audio { height: 28px; }
+}
+@container (max-width: 639px) {
+  .desk .fs-head [data-edit=destination] { margin-left: 0; width: calc(100% - 88px); }
+}
