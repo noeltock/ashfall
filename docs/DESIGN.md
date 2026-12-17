@@ -65,7 +65,22 @@ Show instructions directly under a heading. Avoid accordions.
 
 A panel has a heading, body and optional action footer. Avoid nested panels. Field labels sit above their input. Related controls share a cluster and wrap together.
 
-The initial workspace uses the shared skeleton primitive with a spoken loading status and `aria-busy`. Keep the placeholders close to the eventual layout. Honour reduced motion. Empty states explain the next useful step and provide its action. Errors offer a recovery action. Save and job states stay in the top bar without displacing navigation.
+The initial workspace uses the shared skeleton primitive with a spoken loading status and `aria-busy`. Keep the placeholders close to the eventual layout. Honour reduced motion. Empty states explain the next useful step and provide its action. Errors offer a recovery action. Routine save and export progress stays in the top bar. A failed save gets a separate row below navigation so Retry, Download draft and Save copy remain reachable.
+
+## Examples in the running studio
+
+Build the interface with `npm run build`. Start a disposable practice project with `uv run --locked ashfall demo --workspace "$(mktemp -d)"`. Use the address the studio prints. The hash routes below start after `/field/`.
+
+| Pattern | Where to look | What to exercise |
+| --- | --- | --- |
+| Settings groups | `#settings` | Choose 9:16 and Full size. Check for 1080 × 1920 px. Switch tabs with the arrow keys. The existing practice film should still be 4:5. |
+| Range selection | `#library` | Mark a range, open its day and return to the recording. Compare the selected times. |
+| Collection and detail | `#discover` | Open a story brief, preview a beat and compare it with Footage. Plan first cuts and return to the sources. |
+| Long writing | `#films?id=sample_film&mode=Script` | Paste 20 lines with one long paragraph. Focus a line near the end and duplicate it. Check the selection, controls and undo. |
+| Timing and framing | `#films?id=sample_film&mode=Cut` | Switch between Picture, Sound and Text. The player and trim range stay still. Lock a shot, zoom the timeline and play across a boundary. Pause to check the selected shot. |
+| Review | `#screening` | Export twice. Add a note, switch versions at the playhead and switch back. Only the original version should have that note. |
+
+For the empty state, run `uv run --locked ashfall open --workspace "$(mktemp -d)" --port 0` and check Home. For loading, slow the browser connection and reload. For recovery, block a media request in browser developer tools, open Cut, unblock it and retry. Simulate a failed save by blocking `/api/field/save` in a disposable project. Confirm the draft can be downloaded before unblocking the request and retrying. Never disconnect a real project drive for these checks.
 
 ## Verification
 
