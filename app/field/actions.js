@@ -9,6 +9,7 @@ import { lengths, recut } from "./adaptive.js";
 import { guidance, research } from "./knowledge.js";
 import { $, act, clock, download, esc, field, link, path } from "./ui.js";
 import { loadPlayer, playCut, playRange } from "./playback.js";
+import { playThrough, stopThrough } from "./cutdesk.js";
 import { pictureDraft, relatedMaterial, resolve, select } from "./library.js";
 import { api, uid } from "./workspace.js";
 import { suggestCutaways, takes, changeEdge, cutaway, splitAt } from "./speech.js";
@@ -22,7 +23,10 @@ import { critique, inspectExport, reviewRows } from "./screening.js";
 export { importFiles };
 
 const save = c => { c.store.edit(c.doc); c.draw(); };
-function remember(c) {
+// Undo steps back through this film's edits in the session, newest first.
+export function remember(c) {
+  if (c.undo?.id === c.doc.id) c.undos = [...(c.undos || []), c.undo].slice(-50);
+  else c.undos = [];
   c.undo = { id: c.doc.id, scenes: structuredClone(c.doc.scenes), index: c.index };
 }
 function validRange(c, s, key, n) {
@@ -503,7 +507,7 @@ export async function actions(c, action, id, button) {
     case "undo":
       doc.scenes = c.undo.scenes;
       c.index = c.undo.index;
-      c.undo = null;
+      c.undo = c.undos?.pop() || null;
       return save(c);
     case "captionLine":
       remember(c);
@@ -538,7 +542,8 @@ export async function actions(c, action, id, button) {
       }
       return save(c);
     }
-    case "playCut": return playCut(c);
+    case "playCut": stopThrough(); return playCut(c);
+    case "playThrough": return playThrough(c);
     case "scriptFile": return download(name + ".txt", [name, doc.brief, ...list.map(s => s.line)].join("\n\n"));
     case "handoff":
       return dialog("Download files", `<p>Share the edit on paper or take captions into another editor.</p>

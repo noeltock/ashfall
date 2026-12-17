@@ -2,6 +2,41 @@ import { $, act, clock, empty, esc, field, heading, link, options, panel, path, 
 import { cutaway } from "./speech.js";
 import { bestRange, dayOf, duration, length, resolve, select, shotAt } from "./library.js";
 
+// The strip zooms on the kept range with a few seconds either side, so both
+// handles have room to move. The same window is used to read a drag back.
+export function stripWindow(scene, shot) {
+  const whole = shot?.duration || scene.out;
+  const pad = Math.max(4, (scene.out - scene.in) * 1.5);
+  const from = Math.max(0, scene.in - pad), to = Math.min(whole, scene.out + pad);
+  return { from, to, span: to - from || 1 };
+}
+
+function strip(c, s) {
+  const shot = resolve(c.lib, s);
+  if (!shot || shot.kind === "Audio") return "";
+  const { from, to, span } = stripWindow(s, shot);
+  const pct = v => (((v - from) / span) * 100).toFixed(3) + "%";
+  const frames = Array.from({ length: 10 }, (_, n) => {
+    const at = +(from + ((n + .5) / 10) * span).toFixed(1);
+    const still = shotAt(c.lib, s, Math.min(at, shot.duration - .05));
+    return still?.poster ? `<img loading="lazy" src="${esc(still.poster)}" alt="">` : '<span class="blank"></span>';
+  }).join("");
+  const handle = (edge, label, now) => `<button class="strip-handle ${edge}" data-edge="${edge}" role="slider" aria-label="${label}"
+    aria-valuemin="${from.toFixed(2)}" aria-valuemax="${to.toFixed(2)}" aria-valuenow="${now.toFixed(2)}" aria-valuetext="${clock(now)}"></button>`;
+  return `<div class="trim-strip" id="strip" data-from="${from}" data-to="${to}">
+    <div class="strip-frames">${frames}</div>
+    <div class="strip-shade" data-shade="in" style="left:0;width:${pct(s.in)}"></div>
+    <div class="strip-shade" data-shade="out" style="left:${pct(s.out)};right:0"></div>
+    <div class="strip-keep" id="keep" style="left:${pct(s.in)};width:${((duration(s) / span) * 100).toFixed(3)}%"
+      title="${s.voice ? "Drag to slide the picture under the same words" : "Drag the middle to slide the range, or an edge to trim"}">
+      ${handle("in", "Start of shot", s.in)}${handle("out", "End of shot", s.out)}</div>
+    <div class="strip-head" id="strip-head" hidden></div></div>
+    <p class="mono meta" id="strip-stats">${stripStats(c, s)}</p>`;
+}
+
+export const stripStats = (c, s) =>
+  `In ${clock(s.in)} · Out ${clock(s.out)} · Length ${duration(s).toFixed(2)} s · Film ${clock(length(c.doc.scenes) - duration(c.doc.scenes[c.index]) + duration(s))}`;
+
 const frameOptions = ["16:9", "4:5", "9:16", "1:1"];
 const tabs = ["Script", "Storyboard", "Cut"];
 const movieTabs = c => `<div class="seg">${tabs.map(name =>
@@ -57,8 +92,9 @@ export function monitor(c) {
     (movie && c.doc.scenes.length ? act("Replace", "replace", "", "sm push") : "") +
     (over ? act("Keep voice", "cover", "", "primary sm") : "") +
     act(movie ? "Add as shot" : "Attach to idea", "appendTrial", "", movie && c.doc.scenes.length ? "sm" : "primary sm push")}</div>` : "";
+  const through = movie && c.mode === "Cut" && !c.trial && here?.shot;
   const details = shot ? `<div class="cluster"><span class="grow row-title" title="${esc(shot.title)}">${esc(shot.title)}</span>
-    ${act("Play range", "range", "", "sm", "play")}</div>
+    ${through ? act("Play through", "playThrough", "", "sm primary", "play") + act("Play range", "range", "", "sm") : act("Play range", "range", "", "sm", "play")}</div>
     <div class="cluster"><span class="mono">${clock(s.in)} – ${clock(s.out)}</span>
       ${link("Source ↗", path("library", { shot: shot.id }), "plain push")}${link("Field log ↗", path("log", { date: dayOf(shot), shot: shot.id }), "plain")}</div>` : "";
   return `<div class="stack">${shot ? preview(shot, s, movie ? c.doc.ratio : "") :
@@ -102,14 +138,14 @@ export function controls(c) {
   </div>`;
 }
 
-function trim(c) {
+export function trim(c) {
   const s = c.doc.scenes[c.index];
   if (!s?.shot) return empty("This line needs a picture", "You can keep writing while you look for one.", act("Find a shot", "tab", "Script"));
   const option = (key, label) => `<label class="check"><input type="checkbox" data-scene="${key}" ${s[key] ? "checked" : ""}>${label}</label>`;
   const edge = (key, label) => `<div class="field"><label class="field-label" for="trim-${key}">${label} · seconds</label>
     <div class="cluster"><input class="grow" id="trim-${key}" type="number" min="0" step="0.05" data-scene="${key}" value="${s[key]}">
     ${act("Set " + key + " here", "setEdge", key, "sm")}</div></div>`;
-  return panel("Shot " + (c.index + 1), `<div class="double trim-times">${edge("in", "In")}${edge("out", "Out")}</div>
+  return panel("Shot " + (c.index + 1), `${strip(c, s)}<div class="double trim-times">${edge("in", "In")}${edge("out", "Out")}</div>
     ${s.basis ? `<p class="meta">${esc(s.basis)}${s.anchor ? " · “" + esc(s.anchor) + "”" : ""}${s.approximate ? " · Approximate match" : ""}</p>` : ""}
     ${s.voice ? '<p class="meta">Move either edge to slide the picture under the same words.</p>' : ""}
     <div class="cluster"><select aria-label="Aspect ratio" data-edit="ratio">${options(frameOptions, c.doc.ratio)}</select>
@@ -148,7 +184,7 @@ export function editor(c) {
     ${act("Earlier edits", "earlierPage", "", "sm")}${act("Download files", "handoff", "", "sm")}${link("All films →", "#films", "plain push")}</div>`;
   if (c.mode === "Cut") {
     return header + `<div class="split equal"><div class="stack pin-top"><div id="monitor">${monitor(c)}</div>
-      ${trim(c)}</div><div class="stack">
+      <div id="trim">${trim(c)}</div></div><div class="stack">
       ${panel("Sequence", `<div class="rail">${scenes(lib, doc.scenes, "line", c.index)}</div>`, act("Review cut", "reviewCut", "", "sm") + " " + act("Play cut", "playCut", "", "sm", "play"), false)}
       ${doc.alignment ? `<p class="meta">${doc.alignment.matched} of ${doc.alignment.total} phrases matched · ${doc.scenes.filter(s => s.voice).length} cutaways${doc.voiceover && doc.scenes.some(s => !s.voice) ? " · " + doc.scenes.filter(s => !s.voice).length + " still need pictures" : ""}${doc.pictureSearchFailed ? " · Picture search unavailable" : ""}</p>` : ""}
       ${controls(c)}${foot}</div></div>`;

@@ -50,3 +50,14 @@ test("a typed caption survives a new take even when it matches the script", () =
   assert.equal(next.scenes[0].caption, scene.caption);
   assert.equal(next.scenes[0].voice.shot, take.id);
 });
+
+test("the trim strip frames the kept range with room either side, inside the recording", async ()=>{
+  const { stripWindow } = await import("../app/field/editor.js");
+  const recording = {duration:20};
+  assert.deepEqual(stripWindow({in:8,out:10}, recording), {from:4, to:14, span:10});
+  const start = stripWindow({in:1,out:3}, recording);
+  assert.equal(start.from, 0);
+  const end = stripWindow({in:12,out:19}, recording);
+  assert.equal(end.to, 20);
+  assert.ok(end.from <= 12 - 4);
+});

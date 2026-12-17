@@ -8,6 +8,7 @@ import { preferences, memoryPanel } from "./preferences.js";
 import { shelfPanel } from "./knowledge.js";
 import { $, act, clock, download, esc, field, heading, icon, link, options, panel, path } from "./ui.js";
 import { loadPlayer } from "./playback.js";
+import { cutKeys, mountStrip, stopThrough } from "./cutdesk.js";
 import { api, drafts } from "./workspace.js";
 import { library, ref, resolve } from "./library.js";
 import { showRange, archiveFilm, browse, chatRows, home, log, results, slate } from "./browse.js";
@@ -108,6 +109,7 @@ function refreshMonitor() {
 }
 
 function draw(reset = false) {
+  stopThrough();
   const old = $(".desk").scrollTop;
   const rail = $("#matches .rail")?.scrollTop || 0;
   c.doc = null;
@@ -142,6 +144,7 @@ function draw(reset = false) {
   }
   if (c.queryShots === null) updateMatches(c);
   loadPlayer(c.lib, c.trial || c.doc?.scenes?.[c.index]);
+  mountStrip(c);
   showRange(c);
   readyScreen(c);
 }
@@ -282,6 +285,7 @@ async function start() {
     actions(c, "findPictures").catch(handle);
   });
   document.addEventListener("input", input);
+  document.addEventListener("keydown", e => cutKeys(c, e, (action, id) => actions(c, action, id).catch(handle)));
   document.addEventListener("change", e => {
     if (e.target.id === "plan-ratio") c.plan.ratio = e.target.value;
     if (e.target.id === "day") go("log", { date: e.target.value });
