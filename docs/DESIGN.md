@@ -36,6 +36,27 @@ Use `.page-body`, `.stack`, `.cluster`, `.double` and `.split`. Grids and inputs
 
 At 1024, 1280 and 1600 px desktop widths, the page must fit without horizontal overflow. Wrap toolbars before clipping controls. Keep media in its aspect ratio and preserve the slot when a picture is missing. Long titles may wrap on cards and truncate in navigation. Full values remain available in the editing fields.
 
+## Choosing a layout
+
+Measure the desk after the sidebar takes its share. Use twelve tracks as alignment guides with 16 px gutters. Give small controls their natural width. Leave room for the picture, writing and precise times.
+
+| Task | Layout | Example |
+| --- | --- | --- |
+| Set preferences | Four tracks for context, eight for controls. Cap the block at 1024 px. Separate groups with one rule. | Editing defaults and shot suggestions |
+| Edit or review | About seven tracks for media or writing and five for the inspector. Reserve enough room for the controls, then stack below 720 px. | Cut, Library, Script and Screening room |
+| Browse | Full-width heading, then repeat thumbnail, title and duration on consistent tracks. | Films and Notebook |
+
+Put film actions by the title. The selected shot owns trim, picture, sound and text. Put playback by the monitor, and give the timeline the full width. Keep the player mounted when switching inspector tools. Keep list actions outside the scroll area.
+
+## Choosing controls
+
+- Show a few short, mutually exclusive values as native radios. Use actual frame shapes for aspect ratios. Use a labelled select for longer lists.
+- A switch changes a reversible preference immediately. Keep its name stable and display its state. Use checkboxes for independent choices in a set.
+- A job needs an explicit verb and progress. Show tool readiness separately from setup instructions. Never start a download from a switch.
+- Use tabs for peer views and labelled text fields for writing. Keep bulk paste available for structured lists. Preserve unfamiliar entries until explicitly edited.
+- Name the target when two actions sound alike, such as “Duplicate shot” and “Duplicate film”. Explain which films inherit a default. Show units on choices and the resulting dimensions beside export size.
+- Check keyboard operation and focus after saving. Use a long title, a missing shot, empty and populated lists and an unavailable tool. Check visible alerts as well as console errors.
+
 ## Components and states
 
 Use a filled secondary button for ordinary actions and one gold primary action per area. Icon buttons need an accessible name. Selected navigation uses `aria-current`. Sidebar disclosure exposes `aria-expanded`. All keyboard controls retain a visible focus ring.
