@@ -1,12 +1,24 @@
 import { onboarding } from "./onboarding.js";
 import { describeMotion } from "./motion.js";
-import { $, act, clock, countLabel, date, empty, esc, field, heading, icon, link, mmss, options, panel, path, preview, row, saved, sceneFrame, tabs, tile } from "./ui.js";
-import { dayOf, duration, length, ref, resolve, select } from "./library.js";
+import { $, act, clock, countLabel, date, empty, esc, field, heading, icon, link, mmss, options, panel, path, preview, row, saved, sceneFrame, tabs, thumb, tile } from "./ui.js";
+import { dayOf, duration, length, ref, resolve, select, shotAt } from "./library.js";
 
 const shotsByStory = (c, f) => f.shots.map(id => c.lib.shots.get(id)).filter(Boolean);
 const cover = (c, doc) => doc.scenes.map(s => resolve(c.lib, s)).find(Boolean);
-const docTile = (c, d) => tile(cover(c, d), d.title || (d.kind === "note" ? "Untitled idea" : "Untitled film"),
-  path(d.kind === "note" ? "notebook" : "films", { id: d.id }), [saved(d), mmss(length(d.scenes))].join(" · "));
+function docTile(c, doc) {
+  const note = doc.kind === "note";
+  const title = doc.title || (note ? "Untitled idea" : "Untitled film");
+  const shots = doc.scenes.filter(s => s.shot);
+  const picture = shots.find(s => resolve(c.lib, s)?.poster);
+  const excerpt = doc.brief || doc.scenes.find(s => s.line)?.line;
+  const details = [saved(doc), shots.length ? countLabel(shots.length, "shot") : "",
+    !note && shots.length ? clock(length(shots)) : "", !note && doc.ratio].filter(Boolean);
+  return `<a class="tile document-tile" href="${esc(path(note ? "notebook" : "films", { id: doc.id }))}">
+    ${picture ? `<span class="tile-picture">${thumb(shotAt(c.lib, picture))}</span>` : ""}
+    <strong class="row-title" title="${esc(title)}">${esc(title)}</strong>
+    ${excerpt ? `<span class="copy">${esc(excerpt)}</span>` : ""}
+    <span class="row-meta">${esc(details.join(" · "))}</span></a>`;
+}
 const archiveTile = (c, f) => tile(shotsByStory(c, f)[0], f.title, path("films", { story: f.id }),
   [f.type, f.saved ? "Working cut" : "Storyboard", saved(f)].filter(Boolean).join(" · "));
 const grid = (html, width = 200) => `<div class="grid" data-min="${width}">${html}</div>`;
@@ -19,7 +31,7 @@ function featuredFilm(c, film) {
   return `<a class="feature-film" href="${esc(path("films", { id: film.id }))}">
     <span class="feature-frames">${pictures.map(s => sceneFrame(c.lib, s, film.ratio)).join("")}</span>
     <span class="feature-copy"><strong>${esc(film.title || "Untitled film")}</strong>
-      <span class="row-meta">${[countLabel(film.scenes.length, "shot"), clock(length(film.scenes)), esc(film.ratio)].filter(Boolean).join(" · ")}</span>
+      <span class="row-meta">${[countLabel(film.scenes.filter(s => s.shot).length, "shot"), clock(length(film.scenes)), esc(film.ratio)].filter(Boolean).join(" · ")}</span>
       ${film.brief ? `<span class="copy">${esc(film.brief)}</span>` : ""}
       <span class="plain">Open film →</span></span></a>`;
 }
@@ -28,9 +40,11 @@ export function home(c) {
   const { store, lib } = c;
   const docs = store.list("film"), notes = store.list("note");
   const working = lib.films.filter(f => f.saved);
-  const recent = docs.slice(0, 4).map(d => docTile(c, d)).join("") +
-    working.slice(0, Math.max(0, 4 - docs.length)).map(f => archiveTile(c, f)).join("");
   const days = [...lib.days.values()].filter(g => g.shots.length && g.date).sort((a, b) => b.date.localeCompare(a.date));
+  const compact = docs.length + working.length <= 1 && days.length <= 1;
+  const feature = !compact && docs.length && featuredFilm(c, docs[0]);
+  const recent = docs.slice(feature ? 1 : 0, 4).map(d => docTile(c, d)).join("") +
+    working.slice(0, Math.max(0, 4 - docs.length)).map(f => archiveTile(c, f)).join("");
   const picks = c.selects.scenes;
   const latest = days.slice(0, 4).map(g => tile(g.shots[0], date(g.date), path("log", { date: g.date }),
     [countLabel(g.shots.length, "shot"), g.places.size === 1 ? [...g.places][0] : ""].filter(Boolean).join(" · "))).join("");
@@ -42,9 +56,8 @@ export function home(c) {
   if (!lib.all.length && !docs.length && !notes.length && !lib.messages.size)
     return !c.archive ? onboarding(c) : head + panel("Get started", empty("What are you working on?", "Bring in footage, a voice memo or a chat export. You can also start with a blank script.",
       act("Import files", "import", "", "primary") + act("Start a script", "newFilm")));
-  const compact = docs.length + working.length <= 1 && days.length <= 1;
-  const feature = !compact && docs.length === 1 && !working.length && featuredFilm(c, docs[0]);
-  const work = recent ? section("Continue editing", feature || grid(recent), link("All films →", "#films", "plain")) : "";
+  const work = feature || recent ? section("Continue editing", (feature || "") + (recent ? grid(recent) : ""),
+    link("All films →", "#films", "plain")) : "";
   const diary = latest ? section("Recent days", feature ? `<div class="grid recent-days">${latest}</div>` : grid(latest), link("Field log →", "#log", "plain")) : "";
   return head + (compact && work && diary ? `<div class="double compact">${work}${diary}</div>` : work + diary) +
     `<div class="double"><div class="stack">${panel("Notebook", notes.length ? notes.slice(0, 4).map(n =>
@@ -221,7 +234,9 @@ export function chatRows(messages) {
 export function slate(c) {
   const notes = c.view === "notebook";
   const items = c.store.list(notes ? "note" : "film");
-  const recent = grid(items.map(d => docTile(c, d)).join(""), 280);
+  const feature = !notes && items.length && featuredFilm(c, items[0]);
+  const rest = items.slice(feature ? 1 : 0);
+  const recent = (feature || "") + (rest.length ? grid(rest.map(d => docTile(c, d)).join(""), 280) : "");
   const action = notes ? act("New idea", "newNote", "", "primary", "plus") : act("New film", "newFilm", "", "primary", "plus");
   const existing = notes ? [] : c.lib.films;
   return heading(notes ? "Notebook" : "Films", action) +

@@ -727,3 +727,23 @@
 @container (min-width: 720px) {
   .split.story-work { grid-template-columns: minmax(290px, 5fr) minmax(0,7fr); }
 }
+
+/* Film and notebook shelves use the saved material as their preview. */
+.document-tile { align-content: start; gap: var(--space-2); }
+.document-tile .tile-picture { display: block; width: 100%; margin: 0; }
+.document-tile .copy, .feature-copy strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.document-tile:not(:has(.tile-picture)) {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+.document-tile:not(:has(.tile-picture)):hover { background: var(--hover); }
+.document-tile:not(:has(.tile-picture)) .copy { -webkit-line-clamp: 6; }
+.feature-frames { min-width: 0; }
+.feature-frames .scene-frame { min-width: 0; width: 100%; max-height: 36vh; }
