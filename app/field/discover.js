@@ -1,4 +1,4 @@
-import { $, act, clock, countLabel, date, empty, esc, heading, link, panel, row, mmss, options, path, thumb, tile } from "./ui.js";
+import { $, act, clock, countLabel, date, empty, esc, heading, link, panel, row, mmss, options, path, tabs, thumb, tile } from "./ui.js";
 import { boardLeads, notebookLeads, briefPanel, briefIdea } from "./producer.js";
 import { dayOf, length, ref } from "./library.js";
 import { player, supporting } from "./browse.js";
@@ -64,13 +64,14 @@ export async function findPictures(c, seed) {
 export function discover(c) {
   const ready = c.pictures?.installed && c.pictures.sources.length;
   const hits = c.results?.groups[0];
-  const title = heading("Discover", hits ? act("Clear search", "clearPictures") : "",
+  const setup = link(c.pictures?.installed ? "Index footage" : "Set up picture search", "#settings?tab=tools");
+  const title = heading("Discover", hits ? act("Clear search", "clearPictures") : ready ? "" : setup,
     ready ? `${countLabel(ready, "source")} indexed · Search by what you see` : "");
   const bar = ready ? `<form class="cluster picture-query" id="picture-search">
     <input class="grow" type="search" id="picture-query" maxlength="500" aria-label="Describe a picture" placeholder="Describe a picture, like hands passing a box through a window" value="${esc(c.pictureText)}">
     ${act("Search", "findPictures", "", "primary", "search")}</form>` :
-    empty("Search inside your footage", "Add a local picture index to find moments by description or by example.", link("Set up picture search", "#settings?tab=tools"));
-  if (!hits) return title + (ready ? bar : "") + threads(c) + (ready ? "" : bar);
+    "";
+  if (!hits) return title + bar + threads(c);
   if (!hits.length) return title + bar + empty("No close matches", "Try a visible detail, a place or an action.");
   const hit = hits[c.resultIndex];
   const s = c.shot = c.lib.shots.get(hit.id);
@@ -122,7 +123,17 @@ function threads(c) {
   const context = lead.messages.map(m => `<div class="message"><p class="meta">${esc([m.from, date(m.date), m.english && "English draft"].filter(Boolean).join(" · "))}</p>
     <p class="copy">${esc((m.english || m.text).slice(0, 1200))}</p>
     <div class="cluster">${act("Keep quote", "quote", m.id, "sm")}${link("Open day →", path("log", { date: m.suggested || m.date }), "plain")}</div></div>`).join("");
-  return `<div class="split reverse">
+  const views = planned ? { plan: ["First cuts", variations(c)] } : {
+    brief: ["Story brief", briefPanel(c, lead, tools)],
+    footage: [`Footage (${lead.shots.length})`, `<div class="grid board">${clips}</div>`]
+  };
+  if (context) views.field = ["From the field", context];
+  const detail = c.producing?.dialogue && c.producing.lib === c.lib ? "" : `
+    <div class="lead-heading"><h2>${esc(lead.title)}</h2>
+      <p class="meta">${esc(when(lead))} · ${esc(lead.reason)}</p></div>
+    ${planned && tools ? `<div class="cluster">${tools}</div>` : ""}
+    ${planned && !context ? views.plan[1] : tabs("lead-views", "Story material", views, planned ? "plan" : "brief")}`;
+  return `<div class="split reverse story-work">
     <aside id="matches" class="stack pin-top">
       ${panel("Story leads", `<input type="search" id="lead-query" placeholder="Name, phrase, place or date" aria-label="Filter story leads" value="${esc(c.leadQuery)}">
         ${!busy && (c.prospects.length || c.hasDialogue) ? `<div class="cluster">
@@ -130,10 +141,7 @@ function threads(c) {
           ${c.hasDialogue ? act("Find dialogue","dialogue","","sm") : ""}</div>` : ""}
         <div class="rail" id="leads">${leadRows(c)}</div>`, c.leads.length)}
     </aside>
-    <div class="stack">${pitches(c)}${c.producing?.dialogue && c.producing.lib===c.lib ? "" : `${panel(lead.title, `<p class="meta">${esc(when(lead))} · ${esc(lead.reason)}</p>
-      <div class="cluster">${tools}</div>`)}
-      ${planned ? variations(c) : briefPanel(c, lead) + panel("Source footage", `<div class="grid board">${clips}</div>`)}
-      ${context ? panel("From the field", context) : ""}`}</div></div>`;
+    <div class="stack">${pitches(c)}${detail}</div></div>`;
 }
 
 export const leadIdea = briefIdea;
@@ -194,7 +202,7 @@ function variations(c) {
     seen.add(key);
     return true;
   }).map(name =>
-    act(name, "approach", name, "sm " + (c.style === name ? "primary" : ""))).join("");
+    `<button class="segb" data-act="approach" data-id="${esc(name)}" aria-pressed="${c.style === name}">${esc(name)}</button>`).join("");
   const shots = items.map(({ scene, hit, role }, i) => {
     const s = c.lib.shots.get(scene.shot);
     return `<button class="tile" data-act="watchPlan" data-id="${i}"><div class="tile-picture">${thumb(hit.poster ? hit : s)}</div>
@@ -202,8 +210,9 @@ function variations(c) {
   }).join("");
   const len = clock(length(items.map(t => t.scene)));
   const method = lead.film?.notebook ? "From your selected ranges" : lead.film ? "From the storyboard and edit notes" : indexed ? `Picture matches from ${indexed} of ${countLabel(lead.shots.length, "clip")}` : "Based on timing and scene changes";
-  return panel("First cuts", `<div class="cluster">${buttons}</div>
-    <div class="cluster">${lengths.map(n => act(n + "s", "duration", n, "sm " + (c.plan.target === n ? "primary" : "ghost"))).join("")}
+  return panel("First cuts", `<div class="seg plan-choices" role="group" aria-label="Approach">${buttons}</div>
+    <div class="cluster"><div class="seg plan-choices" role="group" aria-label="Target length">${lengths.map(n =>
+      `<button class="segb" data-act="duration" data-id="${n}" aria-pressed="${c.plan.target === n}">${n} s</button>`).join("")}</div>
     <span class="meta">${length(items.map(t => t.scene)) < c.plan.target - 1 ? "Kept short to avoid repeating footage" : "Target length"}</span></div>
     <p class="copy">${esc(seen.size === 1 ? "One sequence fits the available shots." : c.style === personal ? "Uses your pacing and earlier choices for this story." : approaches[c.style].line)}</p>
     <div class="cluster"><select aria-label="Draft frame" id="plan-ratio">${options(["9:16","4:5","1:1","16:9"], c.plan.ratio)}</select>

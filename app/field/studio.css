@@ -691,3 +691,30 @@
 @container (max-width: 719px) {
   .source-work .pin-top { position: static; max-height: none; }
 }
+
+/* Put the playable outline next to the lead that produced it. */
+.story-work .lead-heading h2 { font-size: var(--text-xl); overflow-wrap: anywhere; }
+.lead-heading .meta { margin-top: var(--space-1); }
+#lead-views > [role=tabpanel] { padding-top: var(--gap); }
+.brief-frames { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr)); }
+.brief-frames .tile { align-content: start; text-align: left; min-width: 0; }
+.brief-frames .tile-picture { display: block; width: 100%; background: var(--video); aspect-ratio: 4/3; max-height: 28vh; }
+.brief-frames .tile-picture img { object-fit: contain; }
+.beat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  position: absolute;
+  inset: auto auto 8px 8px;
+  background: var(--scrim-strong);
+  color: var(--on-video);
+  border-radius: var(--radius-xs);
+  padding: 4px 8px;
+  font-size: var(--text-sm);
+}
+.brief-actions { border-bottom: 1px solid var(--line); padding-bottom: var(--gap); }
+.brief-actions .primary { margin-left: auto; }
+.desk .plan-choices { width: fit-content; max-width: 100%; flex-wrap: wrap; }
+@container (min-width: 720px) {
+  .split.story-work { grid-template-columns: minmax(290px, 5fr) minmax(0,7fr); }
+}

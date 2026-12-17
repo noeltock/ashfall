@@ -1,5 +1,5 @@
 import { dayOf, ref, select, shotAt } from "./library.js";
-import { act, clock, date, esc, link, panel, path, row } from "./ui.js";
+import { act, clock, date, esc, icon, link, path, row, thumb } from "./ui.js";
 import { moment } from "./assembly.js";
 
 const prose = m => (m?.english || m?.text || "").trim();
@@ -63,25 +63,28 @@ export function referenceSet(c) {
   return { ...refs[0], others: refs.slice(1), across: true };
 }
 
-export function briefPanel(c, lead) {
+export function briefPanel(c, lead, actions) {
   const { angle, outline, gaps } = producer(c.lib, lead);
   const f = lead.film;
   const play = outline.map(({ shot, label, scene, text, item }, i) =>
-    row(shotAt(c.lib, scene, item?.at),
-      "briefShot", i, false, text, label + " · " + date(dayOf(shot)), clock(scene.in))).join("");
+    `<button class="tile" data-act="briefShot" data-id="${i}" title="${esc(text)}">
+      <span class="tile-picture">${thumb(shotAt(c.lib, scene, item?.at))}<span class="beat-label">${icon("play")}${esc(label)}</span></span>
+      <span class="row-title">${esc(text)}</span><span class="row-meta">${date(dayOf(shot))} · ${clock(scene.in)}</span></button>`).join("");
   const places = unique([f?.board.place, ...lead.shots.map(s => s.place)]).slice(0, 4).join(" · ");
   const related = followUps(c.lib, lead);
   const tools = (referenceSet(c) ? act("Find related footage", "follow", "", "sm") : "") +
     (f?.notebook ? link("Edit idea", path("notebook", {id:f.id}), "plain") : f ? link("Storyboard", path("films", { story: f.id }), "plain") : "") +
     (c.knowledge?.count ? act("Editing notes", "leadNotes", "", "sm") : "");
-  return panel("Story brief", `${places ? `<p class="meta">${esc(places)}</p>` : ""}
+  return `<div class="stack">
+    <div class="brief-frames">${play}</div>
+    <div class="cluster brief-actions">${actions}</div>
+    ${places ? `<p class="meta">${esc(places)}</p>` : ""}
     ${angle !== lead.title ? `<p class="copy">${esc(angle)}</p>` : ""}
-    <div>${play}</div>
     ${gaps.length ? `<section class="inline-group"><h3>What’s missing (${gaps.length})</h3>
       ${gaps.map(t => `<p class="copy">${esc(t)}</p>`).join("")}</section>` : ""}
     ${related.length ? `<section><h3>Other footage to try</h3>
       ${related.map(({shot, text}) => row(shot, "relatedPick", shot.id, false, shot.title, text, date(dayOf(shot)))).join("")}</section>` : ""}
-    <div class="cluster">${tools}</div>`, f?.notebook ? "From your notes" : f ? "Board and edit notes" : "From the field");
+    <div class="cluster">${tools}</div></div>`;
 }
 
 // A storyboard can use separate moments from one file. Copy ranges and their
