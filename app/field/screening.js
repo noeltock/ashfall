@@ -31,22 +31,25 @@ export function screening(c) {
   const original = c.lib.films.find(f => f.id === v.film);
   const edit = film ? link("Working cut", path("films", { id: v.film, mode: "Cut" })) :
     original ? link("Original exports ↗", original.exportsLink) : "";
-  const compare = others.length ? `<div class="cluster"><select id="compare" class="grow" aria-label="Compare with">
+  const compare = others.length ? `<div class="stack compare-version"><label for="compare">Compare with</label><select id="compare" class="grow" aria-label="Compare with">
       ${options(others.map(t => [t.id, versionName(t) + " · " + saved(t)]), target.id)}</select>
-    ${act("Switch at playhead", "switch", "", "primary")}</div>` : "";
-  return heading("Screening room", edit + `<a class="button" href="${esc(v.file)}" download="${esc(versionName(v))}.mp4">Download MP4</a>`) +
-    `<div class="split"><div class="stack">
+    ${act("Switch at playhead", "switch", "", "sm")}</div>` : "";
+  return heading("Screening room", edit) +
+    `<div class="split review-room"><div class="stack">
+      <div class="cluster">
+        <div class="version-info grow"><h2>${esc(versionName(v))}</h2><span class="meta">${esc(metadata(v))}</span></div>
+        <a class="button sm" href="${esc(v.file)}" download="${esc(versionName(v))}.mp4">Download MP4</a>
+      </div>
       <video class="screening" controls playsinline preload="metadata" id="screen" src="${esc(v.file)}"></video>
       <div class="media-info" id="export-error" role="status"></div>
-      <div class="version-info"><h2>${esc(versionName(v))}</h2><span class="meta">${esc(metadata(v))}</span></div>
       <div class="cluster">
-      ${v.rev ? act(c.director ? "Review cut" : "Review timing", "critique", "", "sm primary") + act("Check export", "inspect", "", "sm") : ""}${act("Last 5 seconds", "ending", "", "sm")}${v.rev ? act(sameEdit ? "Edit this shot" : "Copy edit at playhead", "fromVersion", "", "sm") : ""}</div>${compare}
+      ${v.rev ? act(c.director ? "Review cut" : "Review timing", "critique", "", "sm primary") + act("Check export", "inspect", "", "sm") : ""}${act("Last 5 seconds", "ending", "", "sm")}${v.rev ? act(sameEdit ? "Edit this shot" : "Copy edit at playhead", "fromVersion", "", "sm") : ""}</div>
       <div id="critique" role="status"></div><div id="readings" role="status"></div>
     </div><aside class="stack">
       ${panel("Versions", `<div class="finder"><input id="version-filter" type="search" placeholder="Find a film" aria-label="Find a film"></div>
-      <div class="rail version-list" id="versions">${versionRows(c)}</div>`, c.versions.length, false)}
+      <div class="rail version-list" id="versions">${versionRows(c)}</div>${compare}`, c.versions.length, false)}
       ${panel("Viewing notes", `<textarea id="comment" data-edit="draft" placeholder="What would you change here?" rows="2" aria-label="Viewing note">${esc(c.doc.draft || "")}</textarea>
-        <div class="cluster">${act("Add at playhead", "review", "", "sm")}</div>
+        <div class="cluster">${act("Add note", "review", "", "sm") + `<span class="mono meta" id="note-time">${clock(0)}</span>`}</div>
         <div id="review-notes" class="rail">${reviewRows(c.doc)}</div>`)}
     </aside></div>`;
 }
@@ -54,6 +57,10 @@ export function screening(c) {
 export function readyScreen(c) {
   const v = $("#screen");
   if (!v) return;
+  const time = $("#note-time");
+  const updateTime = () => { time.textContent = clock(v.currentTime); };
+  v.addEventListener("timeupdate", updateTime);
+  v.addEventListener("seeked", updateTime);
   const at = c.seek || 0;
   c.seek = 0;
   const ready = () => {
