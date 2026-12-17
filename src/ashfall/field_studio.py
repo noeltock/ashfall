@@ -98,6 +98,7 @@ def main():
             parser.error(f'Could not find {source}')
         files.extend(p for p in (sorted(source.rglob('*')) if source.is_dir() else [source])
                      if p.is_file() and not p.is_symlink() and p.suffix.lower() in MEDIA
+                     and not p.name.startswith('._') and not (source.is_dir() and p.name.startswith('.'))
                      and not p.resolve().is_relative_to(args.workspace.expanduser().resolve()))
     files = list(dict.fromkeys(files))
     chats = [(file, messages(json.loads(file.read_text(encoding='utf-8-sig')), file.stem)) for file in args.chat]

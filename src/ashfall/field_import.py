@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import uuid
 from pathlib import Path
+from PIL import Image, ImageOps
 from .field_days import camera_metadata, filming_day
 
 VIDEO = {'.mp4', '.mov', '.m4v', '.webm', '.mkv', '.mts', '.avi'}
@@ -137,6 +138,32 @@ def compatible_movie(probe):
     return len(streams) == 1 or streams[1].get('codec_name') == 'aac'
 
 
+def photo_time(file):
+    """EXIF capture time in the form camera_metadata produces, or '' when there is none."""
+    try:
+        with Image.open(file) as img:
+            exif = img.getexif()
+            inner = exif.get_ifd(0x8769)
+            stamp = str(inner.get(0x9003) or exif.get(0x0132) or '').strip()
+            zone = str(inner.get(0x9011) or '').strip() if inner.get(0x9003) else ''
+        match = re.fullmatch(r'(\d{4}):(\d\d):(\d\d)[ T](\d\d:\d\d:\d\d)', stamp)
+        if not match:
+            return ''
+        value = '%s-%s-%sT%s%s' % (*match.groups()[:3], match[4], zone if re.fullmatch(r'[+-]\d\d:\d\d', zone) else '')
+        at = dt.datetime.fromisoformat(value)
+        return at.isoformat() if at.year > 1970 else ''
+    except (OSError, ValueError, TypeError, SyntaxError, Image.DecompressionBombError):
+        return ''
+
+
+def photo_orientation(file):
+    try:
+        with Image.open(file) as img:
+            return img.getexif().get(0x0112) or 1
+    except (OSError, ValueError, TypeError, SyntaxError, Image.DecompressionBombError):
+        return 1
+
+
 def ingest(work, file, name=None, date='', place='', model=None, translate=False, *, camera_offset=0, protection=None, prepared_sha256=None):
     if type(camera_offset) is not int:
         raise ValueError('Use a whole number of seconds for the camera offset.')
@@ -162,6 +189,10 @@ def ingest(work, file, name=None, date='', place='', model=None, translate=False
     except (ValueError, TypeError):
         metadata = {'times': [previous['cameraTime']] if previous.get('cameraTime') else [],
                     'gps': previous.get('gps')}
+    if still:
+        taken = photo_time(file)
+        if taken and taken not in metadata['times']:
+            metadata['times'].append(taken)
     dates = filming_day(metadata, date_in(name.stem), date_in(file.parent.name),
                         manual=date, previous=previous, camera_offset=camera_offset)
     changes = previous.get('cuts', [])
@@ -177,9 +208,21 @@ def ingest(work, file, name=None, date='', place='', model=None, translate=False
         temp = folder / (uuid.uuid4().hex + '.mp4')
         cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-protocol_whitelist', 'file,pipe',
                '-format_whitelist', 'mov,matroska,webm,mpegts,avi,mp3,wav,ogg,flac,aac,image2,jpeg_pipe,png_pipe,webp_pipe']
+        upright = None
+        if still and photo_orientation(file) != 1:
+            # FFmpeg ignores EXIF Orientation for image2 input. Turn a copy, never the source.
+            try:
+                with Image.open(file) as img:
+                    turned = ImageOps.exif_transpose(img)
+                    upright = folder / (uuid.uuid4().hex + ext)
+                    turned.save(upright, **({'quality': 95} if ext in ('.jpg', '.jpeg') else {}))
+            except (OSError, ValueError, SyntaxError):
+                if upright:
+                    upright.unlink(missing_ok=True)
+                upright = None
         if still:
             cmd.extend(['-loop', '1'])
-        cmd.extend(['-i', str(file)])
+        cmd.extend(['-i', str(upright or file)])
         if audio:
             cmd.extend(['-f', 'lavfi', '-i', 'color=c=0x1f2226:s=1280x720:r=25', '-shortest', '-map', '1:v', '-map', '0:a:0'])
         else:
@@ -189,9 +232,13 @@ def ingest(work, file, name=None, date='', place='', model=None, translate=False
         filters = "scale=w='min(1920,iw)':h='min(1920,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1"
         if not audio and not still:
             filters += ',scdet=threshold=11,metadata=mode=print:key=lavfi.scd.time:file=-'
-        report = run(*cmd, '-vf', filters,
-            '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-threads', '3', '-pix_fmt', 'yuv420p',
-            '-c:a', 'aac', '-movflags', '+faststart', str(temp))
+        try:
+            report = run(*cmd, '-vf', filters,
+                '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-threads', '3', '-pix_fmt', 'yuv420p',
+                '-c:a', 'aac', '-movflags', '+faststart', str(temp))
+        finally:
+            if upright:
+                upright.unlink(missing_ok=True)
         changes = [float(t) for t in re.findall(r'lavfi\.scd\.time=([0-9.]+)', report)]
         temp.replace(movie)
     info = json.loads(run('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'json', str(movie)))
