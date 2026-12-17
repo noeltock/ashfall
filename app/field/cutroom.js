@@ -76,9 +76,10 @@ export function cutTimeline(c) {
   const ticks = Array.from({ length: Math.floor(total / step) + 1 }, (_, n) => n * step).filter(v => v / total < .97)
     .map(v => `<span class="tick mono" style="left:${(v / total * 100).toFixed(3)}%">${v ? clock(v).replace(/\.0$/, "") : "0"}</span>`).join("");
   const blocks = seq.map(x => `<button class="tl-clip${x.i === c.index ? " on" : ""}" type="button" data-clip="${x.i}"
-    aria-label="Shot ${x.i + 1}, ${x.len.toFixed(1)} seconds" aria-pressed="${x.i === c.index}"
-    style="flex:${x.len.toFixed(3)} 1 0" title="${esc(x.scene.line || x.scene.label || "Shot " + (x.i + 1))} · ${x.len.toFixed(1)} s">
+    aria-label="Shot ${x.i + 1}, ${x.len.toFixed(1)} seconds${x.scene.locked ? ", locked" : ""}" aria-pressed="${x.i === c.index}"
+    style="flex:${x.len.toFixed(3)} 1 0" title="${x.scene.locked ? "Locked · " : ""}${esc(x.scene.line || x.scene.label || "Shot " + (x.i + 1))} · ${x.len.toFixed(1)} s">
     ${thumb(shotAt(c.lib, x.scene, (x.scene.in + x.scene.out) / 2)).replace(' src="', ' data-src="')}
+    ${x.scene.locked ? `<span class="tl-lock">${icon("lock", 13)}</span>` : ""}
     <span class="tl-name">Shot ${x.i + 1}</span><span class="mono">${x.len.toFixed(1)} s</span></button>`).join("");
   const zoom = `<select class="sm" id="tl-zoom" aria-label="Timeline zoom">${[[1, "Fit"], [2, "2×"], [4, "4×"], [8, "8×"]]
     .map(([v, n]) => `<option value="${v}"${v === (c.zoom || 1) ? " selected" : ""}>${n}</option>`).join("")}</select>`;
@@ -87,7 +88,7 @@ export function cutTimeline(c) {
       <div class="tl-clips">${blocks}</div>
       <div class="tl-audio tl-scrub"><canvas id="tl-wave"></canvas></div>
       <div class="tl-head" id="tl-head"></div></div></div>`,
-    `<span class="mono">${seq.length} shots · ${clock(seq.reduce((t, x) => t + x.len, 0))}</span> ${zoom}
+    `<span class="mono">${seq.length} ${seq.length === 1 ? "shot" : "shots"} · ${clock(seq.reduce((t, x) => t + x.len, 0))}</span> ${zoom}
      ${act("Review cut", "reviewCut", "", "sm")}${act("Full screen", "playCut", "", "sm", "maximize")}`, false);
 }
 

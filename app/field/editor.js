@@ -113,7 +113,7 @@ export function monitor(c) {
 function script(c) {
   return panel("Script", c.doc.scenes.map((s, i) => `<div class="script-line ${i === c.index ? "active" : ""}" data-line="${i}">
     <button class="shot-link" data-act="line" data-id="${i}" aria-label="Preview line ${i + 1}">${thumb(shotAt(c.lib, s))}
-      <span class="mono">${s.shot ? clock(duration(s)) : "No picture"}</span></button>
+      <span class="mono">${s.shot ? clock(duration(s)) : "No picture"}${s.locked ? " · Locked" : ""}</span></button>
     <textarea rows="2" aria-label="Line ${i + 1}" data-script="${i}" placeholder="What do we hear or see?">${esc(s.line)}</textarea></div>`).join("") +
     `<div class="panel-f cluster">${act("Add line", "addLine", "", "sm", "plus")}${act("Paste script", "pasteScript", "", "sm")}
     ${act("Download script", "scriptFile", "", "sm ghost push")}</div>`,
@@ -125,7 +125,7 @@ function script(c) {
 function board(c) {
   return `<div class="grid board" data-ratio="${esc(c.doc.ratio)}" data-min="200">${c.doc.scenes.map((s, i) =>
     `<button class="tile ${i === c.index ? "active" : ""}" aria-pressed="${i === c.index}" data-act="line" data-id="${i}">${sceneFrame(c.lib, s, c.doc.ratio)}
-    <span class="row-meta">${i + 1} · ${s.shot ? clock(duration(s)) : "Needs a picture"}</span>
+    <span class="row-meta">${i + 1} · ${s.shot ? clock(duration(s)) : "Needs a picture"}${s.locked ? " · Locked" : ""}</span>
     <span class="copy">${esc(s.line || s.label || "Untitled")}</span></button>`).join("")}</div>`;
 }
 
@@ -214,9 +214,21 @@ export function editor(c) {
     ${doc.scenes.some(s => s.line) ? act(doc.speaker ? "Fit new take" : "Fit narration", "narrate", "", "sm") : ""}
     ${doc.scenes.some(s => s.shot) && !doc.scenes.some(s => s.voice || s.clean) ? act("Make another cut", "recut", "", "sm") : ""}
     ${act("Earlier edits", "earlierPage", "", "sm")}${act("Download files", "handoff", "", "sm")}${link("All films →", "#films", "plain")}</div></div>`;
-  const header = heading(doc.title || "Untitled film", movieTabs(c) + filmActions + madeFor(c) + act("Export", "export", "", "primary"),
+  const hasFootage = doc.scenes.some(s => s.shot);
+  const exportTools = hasFootage ? madeFor(c) + act("Export", "export", "", "primary") : "";
+  const header = heading(doc.title || "Untitled film", movieTabs(c) + filmActions + exportTools,
     [doc.type, doc.draftSpeech && "Draft captions", clock(length(doc.scenes)), doc.scenes.filter(s => !s.shot).length ? doc.scenes.filter(s => !s.shot).length + " without footage" : ""].filter(Boolean).join(" · "));
+  if (!doc.scenes.length && c.mode !== "Script") {
+    return header + empty("No shots in this film", "Start with a line of script or choose footage for the first shot.",
+      act("Open script", "tab", "Script", "primary") + controls(c));
+  }
   if (c.mode === "Cut") {
+    if (!hasFootage) {
+      return header + empty("Your script has no footage yet",
+        "Choose a line in Script and add a picture. Only lines with footage play in the cut.",
+        act("Choose footage", "tab", "Script", "primary") +
+        (c.undo?.id === doc.id ? act("Undo", "undo") : ""));
+    }
     return header + `<div class="split cut-desk"><div class="stack pin-top">${cutPlayer(c)}</div>
       <div class="shot-tools"><div id="trim">${trim(c)}</div>
         <button type="button" class="button" id="pause-edit" hidden>Pause to edit</button></div></div>
