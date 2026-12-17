@@ -261,6 +261,7 @@ async function start() {
   });
   function viewChange(e) {
     const tab = switchTab(e);
+    if (tab?.id === "inspector") c.inspector = tab.key;
     if (tab?.id === "preferences") {
       c.params.tab = tab.key;
       history.replaceState(null, "", path("settings", c.params));

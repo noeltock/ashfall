@@ -9,7 +9,7 @@ import { captions } from "./timeline.js";
 import { bedPlayer } from "./music.js";
 import { duration, resolve, shotAt } from "./library.js";
 import { changeEdge } from "./speech.js";
-import { controls, stripStats, trim } from "./editor.js";
+import { stripStats, trim } from "./editor.js";
 import { remember } from "./actions.js";
 import { api } from "./workspace.js";
 
@@ -297,10 +297,18 @@ function createRoom(c, frame) {
   let behind = false;
   function follow() {
     document.querySelectorAll(".tl-clip").forEach(b => b.classList.toggle("on", Number(b.dataset.clip) === c.index));
-    if (playing) { behind = true; return; }
+    if (playing) {
+      behind = true;
+      $("#trim").inert = true;
+      $("#pause-edit").hidden = false;
+      $("#pause-edit").textContent = "Pause to edit shot " + (c.index + 1);
+      return;
+    }
+    $("#trim").inert = false;
+    $("#pause-edit").hidden = true;
     behind = false;
     if ($("#trim")) $("#trim").innerHTML = trim(c);
-    if ($("#move-shot")) $("#move-shot").outerHTML = controls(c);
+
     mountStrip(c);
   }
   function paint() {
@@ -331,6 +339,7 @@ function createRoom(c, frame) {
 
   // Controls.
   frame.addEventListener("click", () => playing ? pause() : play());
+  $("#pause-edit").onclick = pause;
   document.querySelector(".transport").addEventListener("click", e => {
     const cut = e.target.closest("[data-cut]")?.dataset.cut;
     if (cut) self.command(cut);
@@ -457,7 +466,8 @@ function mountStrip(c) {
     strip.querySelector('[data-shade="in"]').style.width = pct(t.in);
     strip.querySelector('[data-shade="out"]').style.left = pct(t.out);
     for (const edge of ["in", "out"]) keep.querySelector(`[data-edge="${edge}"]`).setAttribute("aria-valuenow", t[edge].toFixed(2));
-    $("#strip-stats").textContent = stripStats(c, { ...scene, ...t });
+    $("#strip-stats").textContent = stripStats({ ...scene, ...t });
+    for (const key of ["in", "out"]) $("#trim-" + key).value = round(t[key]);
   };
   const shift = (edge, d, a0, b0) => {
     if (edge === "in" && !scene.voice) t.in = clamp(a0 + d, from, t.out - SHORTEST);

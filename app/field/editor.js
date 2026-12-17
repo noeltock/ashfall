@@ -1,4 +1,4 @@
-import { $, act, clock, empty, esc, field, heading, link, options, panel, path, preview, row, sceneFrame, scenes, thumb, tool } from "./ui.js";
+import { $, act, clock, empty, esc, field, heading, link, options, panel, path, preview, row, sceneFrame, scenes, thumb, tool, tabs as viewTabs } from "./ui.js";
 import { cutaway } from "./speech.js";
 import { bestRange, dayOf, duration, length, resolve, select, shotAt } from "./library.js";
 import { cutPlayer, cutTimeline } from "./cutroom.js";
@@ -31,12 +31,10 @@ function strip(c, s) {
     <div class="strip-keep" id="keep" style="left:${pct(s.in)};width:${((duration(s) / span) * 100).toFixed(3)}%"
       title="${s.voice ? "Drag to slide the picture under the same words" : "Drag the middle to slide the range, or an edge to trim"}">
       ${handle("in", "Start of shot", s.in)}${handle("out", "End of shot", s.out)}</div>
-    <div class="strip-head" id="strip-head" hidden></div></div>
-    <p class="mono meta" id="strip-stats">${stripStats(c, s)}</p>`;
+    <div class="strip-head" id="strip-head" hidden></div></div>`;
 }
 
-export const stripStats = (c, s) =>
-  `In ${clock(s.in)} · Out ${clock(s.out)} · Length ${duration(s).toFixed(2)} s · Film ${clock(length(c.doc.scenes) - duration(c.doc.scenes[c.index]) + duration(s))}`;
+export const stripStats = s => `${duration(s).toFixed(2)} s`;
 
 const frameOptions = ["16:9", "4:5", "9:16", "1:1"];
 const tabs = ["Script", "Storyboard", "Cut"];
@@ -125,43 +123,58 @@ function board(c) {
 export function controls(c) {
   const here = c.doc.scenes[c.index];
   if (!here) return c.undo?.id === c.doc.id ? act("Undo removal", "undo", "", "sm") : "";
-  const id = c.index;
+  const id = c.index, cut = c.doc.kind === "film" && c.mode === "Cut";
   return `<div class="cluster" id="move-shot">
     ${id ? tool("Move earlier", "earlier", id, "left") : ""}
-    <span class="mono">${id + 1} / ${c.doc.scenes.length}</span>
+    ${cut ? "" : `<span class="mono">${id + 1} / ${c.doc.scenes.length}</span>`}
     ${id < c.doc.scenes.length - 1 ? tool("Move later", "later", id, "right") : ""}
     ${here.shot && c.doc.kind === "film" ? act(here.locked ? "Unlock" : "Lock", "lock", id, "sm") : ""}
     ${act(here.shot ? "Duplicate shot" : "Duplicate line", "duplicate", id, "sm")}
-    ${id && c.doc.kind === "film" && here.shot ? act("Try as opening", "opening", id, "sm") : ""}
+    ${!cut && id && c.doc.kind === "film" && here.shot ? act("Try as opening", "opening", id, "sm") : ""}
     ${act("Remove", "remove", id, "ghost sm push")}
-    ${c.undo?.id === c.doc.id ? act("Undo", "undo", "", "sm") : ""}
+    ${!cut && c.undo?.id === c.doc.id ? act("Undo", "undo", "", "sm") : ""}
   </div>`;
 }
 
 export function trim(c) {
   const s = c.doc.scenes[c.index];
-  if (!s?.shot) return empty("This line needs a picture", "You can keep writing while you look for one.", act("Find a shot", "tab", "Script"));
-  const option = (key, label) => `<label class="check"><input type="checkbox" data-scene="${key}" ${s[key] ? "checked" : ""}>${label}</label>`;
-  const edge = (key, label) => `<div class="field"><label class="field-label" for="trim-${key}">${label} · seconds</label>
-    <div class="cluster"><input class="grow" id="trim-${key}" type="number" min="0" step="0.05" data-scene="${key}" value="${s[key]}">
-    ${act("Set " + key + " here", "setEdge", key, "sm")}</div></div>`;
+  if (!s?.shot) return empty("This line needs a picture", "You can keep writing while you look for one.",
+    act("Find a shot", "tab", "Script")) + controls(c);
   const shot = resolve(c.lib, s);
+  const option = (key, label) => `<label class="check"><input type="checkbox" data-scene="${key}" ${s[key] ? "checked" : ""}>${label}</label>`;
+  const edge = (key, label) => `<div class="edge-time">
+    <input aria-label="${label} in seconds" title="${label} in seconds" id="trim-${key}" type="number" min="0" step="0.05" data-scene="${key}" value="${s[key]}">
+    ${act("Set " + key, "setEdge", key, "sm")}</div>`;
+  const range = panel("Trim shot " + (c.index + 1), `${strip(c, s)}
+    <div class="trim-times">${edge("in", "In")}${edge("out", "Out")}</div>
+    ${s.voice ? '<p class="meta">Move either edge to slide the picture under the same words.</p>' : ""}`,
+    `${c.undo?.id === c.doc.id ? act("Undo", "undo", "", "sm") : ""}<span class="mono" id="strip-stats">${stripStats(s)}</span>`);
   const source = shot ? `<div class="cluster"><span class="grow row-title" title="${esc(shot.title)}">${esc(shot.title)}</span>
-    ${link("Source ↗", path("library", { shot: shot.id }), "plain")}${link("Field log ↗", path("log", { date: dayOf(shot), shot: shot.id }), "plain")}</div>` : "";
-  return panel("Shot " + (c.index + 1), `${source}${strip(c, s)}<div class="double trim-times">${edge("in", "In")}${edge("out", "Out")}</div>
-    ${s.basis ? `<p class="meta">${esc(s.basis)}${s.anchor ? " · “" + esc(s.anchor) + "”" : ""}${s.approximate ? " · Approximate match" : ""}</p>` : ""}
-    ${s.voice ? '<p class="meta">Move either edge to slide the picture under the same words.</p>' : ""}
-    <div class="cluster">
-    <select data-scene="fit" aria-label="Framing">${options([["fit", "Fit"], ["fill", "Fill"]], s.fit || "fit")}</select>
-    ${s.fit === "fill" ? `<input class="grow" aria-label="Crop position" data-scene="crop" type="range" min="0" max="1" step="0.01" value="${s.crop ?? 0.5}">` : ""}
-    ${option("mute", "Mute")}${option("clean", "Clean sound")}</div>
-    <div class="double">${field("Title", "scene.title", s.title, 2)}${field("Caption", "scene.caption", s.caption, 2)}</div>
+    ${link("Source ↗", path("library", { shot: shot.id }), "plain")}${link("Field log ↗", path("log", { date: dayOf(shot), shot: shot.id }), "plain")}</div>` :
+    '<p class="meta">Source unavailable. Reconnect the drive or replace this shot.</p>';
+  const details = `${source}
+    ${s.line ? `<p class="shot-line" title="${esc(s.line)}">${esc(s.line)}</p>` : ""}
+    ${s.basis ? `<p class="meta">${esc(s.basis)}${s.anchor ? ` · “${esc(s.anchor)}”` : ""}${s.approximate ? " · Approximate match" : ""}</p>` : ""}
+    <div class="cluster">${act("Split", "split", "", "sm")}
+      ${c.index ? act("Try as opening", "opening", c.index, "sm") : ""}
+      ${act("Replace shot", "tab", "Script", "sm ghost push")}</div>${controls(c)}`;
+  const picture = `<fieldset class="value-group"><legend>Framing</legend>
+    <div class="value-options">${["fit", "fill"].map(value =>
+      `<label><input type="radio" name="fit" value="${value}" data-scene="fit" ${(s.fit || "fit") === value ? "checked" : ""}>${value === "fit" ? "Fit" : "Fill"}</label>`).join("")}</div></fieldset>
+    ${s.fit === "fill" ? `<label class="field">Crop position<input data-scene="crop" type="range" min="0" max="1" step="0.01" value="${s.crop ?? 0.5}"></label>` :
+      '<p class="meta">Fit keeps the entire picture visible. Fill crops the edges to cover the frame.</p>'}`;
+  const sound = `${option("mute", s.voice ? "Mute narration for this shot" : "Mute shot")}
+    ${option("clean", "Clean sound on export")}
+    <p class="meta">Reduce rumble and background noise in the exported film.</p>`;
+  const text = `<div class="double">${field("Title", "scene.title", s.title, 2)}${field("Caption", "scene.caption", s.caption, 2)}</div>
+    <div>${act("Use script line", "captionLine", "", "sm")}</div>
     ${s.cues?.length ? `<section class="inline-group"><h3>Timed captions · draft (${s.cues.length})</h3>
       <p class="meta">${s.cueSource !== (s.voice || s).source ? "These cues belong to the previous recording and are hidden." :
         "A scene caption replaces these cues until you clear it."}</p>
-      <div class="rail short stack">${s.cues.map(([a,b,t],i) => field(clock(a) + " – " + clock(b), "cue." + i, t)).join("")}</div></section>` : ""}
-    <div class="cluster">${act("Use script line", "captionLine", "", "sm")}${act("Split at playhead", "split", "", "sm")}
-    ${act("Replace shot", "tab", "Script", "sm ghost push")}</div>`, clock(duration(s)));
+      <div class="stack">${s.cues.map(([a,b,t],i) => field(clock(a) + " – " + clock(b), "cue." + i, t)).join("")}</div></section>` : ""}`;
+  return range + viewTabs("inspector", "Selected shot", {
+    details: ["Shot " + (c.index + 1), details], picture: ["Picture", picture], sound: ["Sound", sound], text: ["Text", text]
+  }, c.inspector);
 }
 
 export function editor(c) {
@@ -190,11 +203,12 @@ export function editor(c) {
   const header = heading(doc.title || "Untitled film", movieTabs(c) + filmActions + `<select aria-label="Export size" title="Export size" data-edit="quality">${options([["preview","720"],["full","1080"]], doc.quality)}</select>` + act("Export", "export", "", "primary"),
     [doc.type, doc.draftSpeech && "Draft captions", clock(length(doc.scenes)), doc.scenes.filter(s => !s.shot).length ? doc.scenes.filter(s => !s.shot).length + " without footage" : ""].filter(Boolean).join(" · "));
   if (c.mode === "Cut") {
-    return header + `<div class="split equal cut-desk"><div class="stack pin-top">${cutPlayer(c)}</div>
-      <div class="stack"><div id="trim">${trim(c)}</div></div></div>
+    return header + `<div class="split cut-desk"><div class="stack pin-top">${cutPlayer(c)}</div>
+      <div class="shot-tools"><div id="trim">${trim(c)}</div>
+        <button type="button" class="button" id="pause-edit" hidden>Pause to edit</button></div></div>
       ${cutTimeline(c)}<div class="stack">
       ${doc.alignment ? `<p class="meta">${doc.alignment.matched} of ${doc.alignment.total} phrases matched · ${doc.scenes.filter(s => s.voice).length} cutaways${doc.voiceover && doc.scenes.some(s => !s.voice) ? " · " + doc.scenes.filter(s => !s.voice).length + " still need pictures" : ""}${doc.pictureSearchFailed ? " · Picture search unavailable" : ""}</p>` : ""}
-      ${controls(c)}</div>`;
+      </div>`;
   }
   return header + `<div class="split equal"><div class="stack">${c.mode === "Script" ? script(c) : board(c)}
     ${controls(c)}</div><div class="stack pin-top"><div id="monitor">${monitor(c)}</div>${findShots(c)}</div></div>`;
