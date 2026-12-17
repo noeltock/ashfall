@@ -167,12 +167,13 @@ export function settings(c) {
 export function showSetup(key) {
   const [name, prompt] = setup[key];
   dialog(name, `<p>Paste this into your agent to check this computer.</p>
-    <pre class="commands" id="agent-prompt">${esc(prompt)}</pre>
-    <div class="cluster">${act("Copy prompt","copyPrompt","","sm","copy")}<span role="status" class="meta" id="copy-result"></span></div>` +
-    (key === "pictures" ? `<p>For a source checkout, run these commands from the Ashfall folder. Reload Settings and choose Index imports.</p>
-      <pre class="commands">python3 -m venv ~/.ashfall/tools/venv
+    <pre class="commands" id="setup-prompt">${esc(prompt)}</pre>
+    <div class="cluster">${act("Copy prompt","copyPrompt","setup","sm","copy")}<span role="status" class="meta" id="setup-result"></span></div>` +
+    (key === "pictures" ? `<p>If you use uv, run these commands in the Ashfall folder to download the model. Reload Settings and choose Index imports.</p>
+      <pre class="commands" id="setup-commands">python3 -m venv ~/.ashfall/tools/venv
 ~/.ashfall/tools/venv/bin/python -m pip install -r requirements-vision.txt
-python3 -m ashfall.field_vision --install</pre>` : ""));
+uv run --locked python -m ashfall.field_vision --install</pre>
+      <div class="cluster">${act("Copy commands","copyPrompt","commands","sm","copy")}<span role="status" class="meta" id="commands-result"></span></div>` : ""));
 }
 
 export function updateSetting(c, key) {

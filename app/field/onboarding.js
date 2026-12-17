@@ -30,12 +30,22 @@ export function onboarding(c) {
 }
 
 export async function copyPrompt(button) {
-  const text = $("#agent-prompt");
-  const result = $("#copy-result");
+  const commands = button.dataset.id === "commands";
+  const setup = button.dataset.id === "setup";
+  const text = $(commands ? "#setup-commands" : setup ? "#setup-prompt" : "#agent-prompt");
+  const result = $(commands ? "#commands-result" : setup ? "#setup-result" : "#copy-result");
   try {
     await navigator.clipboard.writeText(text.textContent);
+    if (!button.isConnected) return;
+    if (commands || setup) {
+      const other = $(commands ? "#setup-result" : "#commands-result");
+      if (other) {
+        other.textContent = "";
+        other.previousElementSibling.innerHTML = icon("copy") + (commands ? "Copy prompt" : "Copy commands");
+      }
+    }
     button.innerHTML = icon("check") + "Copied";
-    result.textContent = "Paste into your agent to start the conversation.";
+    result.textContent = commands ? "Paste into a terminal in the Ashfall folder." : "Paste into your agent to start the conversation.";
   } catch {
     if (!text.isConnected) return;
     const range = document.createRange();
@@ -43,6 +53,6 @@ export async function copyPrompt(button) {
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    result.textContent = "Prompt selected. Press ⌘C or Ctrl+C to copy.";
+    result.textContent = (commands ? "Commands" : "Prompt") + " selected. Press ⌘C or Ctrl+C to copy.";
   }
 }

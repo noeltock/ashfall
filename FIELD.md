@@ -70,11 +70,15 @@ Folders are scanned recursively. Originals stay in place. Identical media share 
 
 **Field log** groups recordings, chat and notes by day. Keep a quote or start an idea with a picture. **Notebook** holds those ideas until you want to turn one into a film. **Make a film** leaves the idea intact.
 
-**Films** gives each project a script, storyboard and cut. Write a line per picture. **Suggest pictures** looks at empty lines, leaving chosen shots in place. The finder uses words in descriptions, speech and tags, plus the material already in the cut. It works best with descriptive notes. List related words on the same line in **Settings**. You can also set the workspace name, location, frame, shot length, export size and a brief for new films.
+**Films** gives each project a script, storyboard and cut. Write a line per picture. **Suggest pictures** looks at empty lines, leaving chosen shots in place. The finder uses words in descriptions, speech and tags, plus the material already in the cut. It works best with descriptive notes. Group related words in **Settings → Shot finder**. Picture cues pair a script phrase with a description of what to find.
+
+In **Settings → Editing**, choose a frame, export size and brief for new films. Existing films keep their settings. You can also change the suggested shot length. **Workspace** holds the project name, default location and editing notes. **This computer** shows which local tools are ready.
+
+In **Cut**, select a shot in the timeline. Drag the trim handles in the shot panel or focus a handle and use the arrow keys. Choose **Picture** for framing, **Sound** to mute or clean audio and **Text** for titles and captions. The player stays in place as you change tools.
 
 For an interview, select a recording with timed speech and choose **Clean takes**. Earlier repetitions start unchecked. The new draft shortens long pauses. **Suggest cutaways** looks for pictures for the spoken lines. To choose one yourself, preview a shot and use **Keep voice**. You can slide the picture under the words, then return to the speaker at any time.
 
-**Screening room** lets you compare exports at the same point. Notes stay with the version you watched. If the working film has changed, **Copy edit at playhead** returns to that earlier cut in a new draft. You can also open **Earlier edits** inside a film or idea before you export anything.
+**Screening room** lets you compare exports at the same point. Pause and choose **Add note** to save a comment at the playhead. Select a note to jump back to that moment. Notes stay with the version you watched. If the working film has changed, **Copy edit at playhead** returns to that earlier cut in a new draft. For earlier drafts, choose **Film actions → Earlier edits** in a film or **Earlier edits** in an idea.
 
 ## Find the story
 
@@ -86,9 +90,9 @@ With the [local director](#read-pictures-with-a-local-model) connected, **Find s
 
 For a story you already have in mind, attach a few ranges to a notebook idea. Choose a shot, assign its role and write a short on-screen line if it needs one. Choose **Plan first cuts**. The studio keeps your idea intact. A shot can be a few seconds from a long recording.
 
-Try a 15, 30, 60 or 90 second target. Each approach uses a different starting point or rhythm. If two approaches produce the same sequence, you see it once. A short supply of pictures can leave a cut under target. Choose **Edit a copy** to start trimming. **Lock** keeps that shot and its text in the next automatic cut. **Make another cut** can work from your current edit or revisit the original material for a different length. Rebuilding can change unlocked shots and wording.
+Try a 15, 30, 60 or 90 second target. Each approach uses a different starting point or rhythm. If two approaches produce the same sequence, you see it once. A short supply of pictures can leave a cut under target. Choose **Edit a copy** to start trimming. **Lock** keeps that shot and its text in the next automatic cut. **Film actions → Make another cut** can work from your current edit or revisit the original material for a different length. Rebuilding can change unlocked shots and wording.
 
-**My edits** offers another first cut when the workspace has enough history. Three films with timing changes can supply a typical opening, middle and ending. For a new version of the same story, the studio can also reuse overlapping trims and captions and skip shots you removed. Generated copies alone do not count. Turn this off in **Settings → Editing preferences**. **Lock** is the way to guarantee a particular shot survives a rebuild.
+**My edits** offers another first cut when the workspace has enough history. Three films with timing changes can supply a typical opening, middle and ending. For a new version of the same story, the studio can also reuse overlapping trims and captions and skip shots you removed. Generated copies alone do not count. Turn this off in **Settings → Editing → Use my past edits**. **Lock** is the way to guarantee a particular shot survives a rebuild.
 
 ## Find pictures without captions
 
@@ -100,7 +104,7 @@ python3 -m venv ~/.ashfall/tools/venv
 uv run --locked python -m ashfall.field_vision --install
 ```
 
-Setup downloads a pinned image and text model and verifies the files. Reload the browser and choose **Settings → Index imports**. Repeat that step after importing new footage. The index stays on this computer. Processing long recordings can take time.
+Setup downloads a pinned image and text model and verifies the files. Reload the browser and choose **Settings → This computer → Index imports**. Repeat that step after importing new footage. The index stays on this computer. Processing long recordings can take time.
 
 Describe a visible action in **Discover**. Try “hands unloading supplies” or choose **Find similar** on a frame in the library. **Find related footage** compares several views from a story and searches other recordings. Similar scenes can show different people, places or animals.
 
@@ -116,11 +120,11 @@ python3.11 -m venv ~/.ashfall/tools/director
 printf '%s\n' '/absolute/path/to/model' > ~/.ashfall/tools/director-model.txt
 ```
 
-Reload and look for **Local director** in Settings. The reader runs offline, one request at a time per server. It samples the start, middle and end of up to twelve moments in a lead or up to 24 shots in an export. It can overlook a quick gesture, confuse subjects or describe a scene incorrectly. There is no audio input to the picture model. Results are cached in this workspace. The first pass can take a minute or more.
+Reload and look for **Local director** in **Settings → This computer**. The reader runs offline, one request at a time per server. It samples the start, middle and end of up to twelve moments in a lead or up to 24 shots in an export. It can overlook a quick gesture, confuse subjects or describe a scene incorrectly. There is no audio input to the picture model. Results are cached in this workspace. The first pass can take a minute or more.
 
 ## Keep your own editing notes
 
-Put Markdown files in the `knowledge` folder inside the workspace, such as `~/Ashfall/River/knowledge/structure.md`. Use headings and short paragraphs. **Settings → Search notes** finds passages there. A story brief and **Review cut** can open a search in context. The studio reads local notes as reference material. They do not change the cut on their own.
+Put Markdown files in the `knowledge` folder inside the workspace, such as `~/Ashfall/River/knowledge/structure.md`. Use headings and short paragraphs. **Settings → Workspace → Browse notes and packs** finds passages there. A story brief and **Review cut** can open a search in context. The studio reads local notes as reference material. They do not change the cut on their own.
 
 For subtitle work, keep a separate file for each subject, such as `knowledge/river-crossings.md`. Use the original phrase, spelling variants and likely mistranslation in the heading. Write the context and the proposed subtitle on one line beneath it. Include a clip reference and distinguish a suggestion from a saved edit or a speaker’s correction.
 
@@ -149,11 +153,11 @@ Opening, ending and long shot values are seconds. The turn is a fraction of the 
 
 ## Cut to the voice
 
-For a script with pictures, import a recording and its transcript. Choose **Fit narration**. The studio looks for the phrases in order and moves the pictures to those words. **Fit new take** repeats this with another recording in a new copy. A word track gives finer timing than subtitle lines. The new recording plays continuously, including any pauses. For a recording with retakes, start with **Clean takes** instead.
+For a script with pictures, import a recording and its transcript. Choose **Film actions → Fit narration**. The studio looks for the phrases in order and moves the pictures to those words. **Fit new take** repeats this with another recording in a new copy. A word track gives finer timing than subtitle lines. The new recording plays continuously, including any pauses. For a recording with retakes, start with **Clean takes** instead.
 
 Use **Voiceover** when the speaker is off screen. With picture search installed, the studio can suggest footage for gaps. Check the labels in the cut. Uncovered audio may have a blank picture. A typed caption replaces draft cues for that shot until you clear it. Captions follow the voice when you slide the picture.
 
-**Music** uses an audio file from your workspace. Pick a level and play the cut. Short tracks repeat. The preview approximates the level. Listen to the export for the final mix.
+**Film actions → Music** uses an audio file from your workspace. Pick a level and play the cut. Short tracks repeat. The preview approximates the level. Listen to the export for the final mix.
 
 ## Watch and revise
 
@@ -171,7 +175,7 @@ To compare drafts outside the app, download their JSON files. With Node.js insta
 
 - **Export** makes a local H.264/AAC MP4 at 30 fps. Pick where the film is going beside **Export**: Reels, Stories, TikTok and Shorts (1080×1920), an Instagram or Facebook feed or LinkedIn (1080×1350), a square post (1080×1080), or YouTube, a website or a screen (1920×1080). The frame and size follow from the choice. **Quick draft** renders the same frame at 720 for a fast check. Changing the destination changes the frame, so check the framing of each shot afterwards. The renderer works from prepared copies. Check the export for final sound, framing and typography.
 - Script lines without pictures stay in the script. Only placed shots play in the cut. Choose **Use script line** for a caption, or edit timed cues individually.
-- **Download files** gives you a timecoded CSV shot list, a plain text script, SRT captions or a JSON draft. The draft references media IDs within the workspace.
+- **Film actions → Download files** gives you a timecoded CSV shot list, a plain text script, SRT captions or a JSON draft. The draft references media IDs within the workspace.
 
 ## Storage and recovery
 
