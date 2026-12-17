@@ -325,7 +325,7 @@ export async function actions(c, action, id, button) {
       }
       button.textContent = "In selects";
       if (c.view === "library") {
-        $("#select-tools").innerHTML = act("Cut from selects", "stringout", "", "primary", "film");
+        $("#select-tools").innerHTML = act("Cut from selects", "stringout", "", "", "film");
         if (c.kind === "Selects") $("#matches").innerHTML = results(c);
       }
       return;
@@ -606,7 +606,4 @@ export async function actions(c, action, id, button) {
     default: return;
   }
   showRange(c);
-  $("#in").textContent = clock(c.range.in);
-  $("#out").textContent = clock(c.range.out);
-  $('[data-act="keep"]').textContent = "Keep";
 }

@@ -666,3 +666,28 @@
 @container (max-width: 639px) {
   .desk .fs-head [data-edit=destination] { margin-left: 0; width: calc(100% - 88px); }
 }
+
+/* Source selection is shared by Library, Field log and picture search. */
+.source-player { gap: var(--space-3); container-type: inline-size; }
+.source-player #motion:empty { display: none; }
+.range-editor { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.range-editor .footage-strip { padding: var(--space-2) var(--space-3) 0; gap: 0; }
+.mark-bar, .range-footer { display: flex; flex-wrap: wrap; align-items: center; padding: var(--space-3); gap: var(--space-3); }
+.range-footer { border-top: 1px solid var(--line); gap: var(--gap-sm); }
+.range-footer .button { min-width: 80px; }
+.range-editor .footage-strip + .mark-bar { padding-top: var(--space-1); }
+.range-editor .range-track { margin-bottom: 0; }
+.source-player .shot-heading { overflow-wrap: anywhere; }
+#source-tools > [role=tablist] { gap: var(--gap); }
+#source-tools > [role=tabpanel]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); padding-top: var(--gap); }
+#source-tools .rail:not(.short) { max-height: calc(100dvh - 360px); }
+#source-tools .rail.short { max-height: 30vh; }
+.source-work .pin-top { max-height: calc(100dvh - 125px); overflow-y: auto; }
+@container (max-width: 422px) {
+  .mark-bar { gap: var(--space-2); }
+  .mark-bar .cluster { gap: var(--space-1); }
+  .mark-bar .button { padding-inline: var(--space-2); }
+}
+@container (max-width: 719px) {
+  .source-work .pin-top { position: static; max-height: none; }
+}

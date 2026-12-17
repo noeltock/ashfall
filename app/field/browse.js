@@ -1,6 +1,6 @@
 import { onboarding } from "./onboarding.js";
 import { describeMotion } from "./motion.js";
-import { $, act, clock, countLabel, date, empty, esc, field, heading, icon, link, mmss, options, panel, path, preview, row, saved, sceneFrame, tile } from "./ui.js";
+import { $, act, clock, countLabel, date, empty, esc, field, heading, icon, link, mmss, options, panel, path, preview, row, saved, sceneFrame, tabs, tile } from "./ui.js";
 import { dayOf, duration, length, ref, resolve, select } from "./library.js";
 
 const shotsByStory = (c, f) => f.shots.map(id => c.lib.shots.get(id)).filter(Boolean);
@@ -88,30 +88,56 @@ function dayDetails(s) {
   </section>`;
 }
 
+function isKept(c, pick) {
+  return c.selects.scenes.some(t => t.shot === pick.shot && t.in === pick.in && t.out === pick.out);
+}
+
 export function player(c, s, at) {
   const pick = c.range?.shot === s.id ? c.range : select(s);
   c.range = pick;
-  const kept = c.selects.scenes.some(t => t.shot === s.id && t.in === pick.in && t.out === pick.out);
-  return `<div class="stack">${preview(s, at == null ? pick : { ...pick, in: at })}${filmstrip(s, pick)}
-    <div class="cluster"><div class="grow"><h2 class="shot-heading">${esc(s.description?.startsWith(s.title) ? s.description : s.title)}</h2>
+  const crossLink = c.view === "log" ? link("Open in Library →", path("library", { shot: s.id }), "plain") :
+    link(date(dayOf(s)) + " · Field log →", path("log", { date: dayOf(s), shot: s.id }), "plain");
+  return `<div class="source-player stack">
+    ${preview(s, at == null ? pick : { ...pick, in: at })}
+    <div class="range-editor">
+      ${filmstrip(s, pick)}
+      <div class="mark-bar">
+        <div class="cluster">${act("Mark in", "markIn", "", "sm")}<span class="mono" id="in">${clock(pick.in)}</span></div>
+        <div class="cluster">${act("Mark out", "markOut", "", "sm")}<span class="mono" id="out">${clock(pick.out)}</span></div>
+        ${act("Play range", "range", "", "sm push", "play")}
+      </div>
+      <div class="cluster range-footer">
+        <span class="mono" id="range-length">${duration(pick).toFixed(2)} s selected</span>
+        ${act(isKept(c, pick) ? "In selects" : "Keep", "keep", "", "sm push")}
+        ${act("Use in…", "use", "", "sm primary")}
+      </div>
+    </div>
+    <div class="cluster"><div class="grow"><h2 class="shot-heading">${esc(s.title)}</h2>
       <p class="meta">${esc([s.place, s.file === s.title || s.file?.startsWith(s.title + ".") ? "" : s.file, s.kind].filter(Boolean).join(" · "))}</p></div>
       ${c.pictures?.installed && c.pictures.sources.includes(ref(s)) ? act("Find similar", "similar", "", "sm") : ""}
       ${act("Edit details", "annotate", s.id, "sm")}</div>
-    <div class="cluster">
-      <div class="cluster">${act("Mark in", "markIn", "", "sm")}<span class="mono" id="in">${clock(pick.in)}</span></div>
-      <div class="cluster">${act("Mark out", "markOut", "", "sm")}<span class="mono" id="out">${clock(pick.out)}</span></div>
-      ${act("Play range", "range", "", "sm", "play")}
-      <div class="cluster push">${act(kept ? "In selects" : "Keep", "keep", "", "sm", "plus")}
-        ${act("Use in…", "use", "", "sm primary")}</div>
-    </div>
     <p class="meta" id="motion">${esc(describeMotion(s, pick))}</p>
-    ${s.description && !s.description.startsWith(s.title) ? `<p class="copy">${esc(s.description)}</p>` : ""}
-    <div class="cluster">${c.view === "log" ? link("Open in library →", path("library", { shot: s.id }), "plain") : link(date(dayOf(s)) + " · Field log →", path("log", { date: dayOf(s), shot: s.id }), "plain")}
-      ${s.link ? link("Open source ↗", s.link, "plain push") : ""}</div>
-    ${dayDetails(s)}
-    ${s.lines?.length ? panel("Transcript", `<div class="rail short">${s.lines.map(([t, text], i) =>
-      `<button class="passage" data-act="passage" data-id="${i}"><span class="mono">${clock(t)}</span><span>${esc(text)}</span></button>`).join("")}</div>`, '<span class="tag">Draft</span> ' + act("Clean takes", "takes", s.id, "sm"), false) : ""}
-    ${c.view === "library" ? supporting(c, s) : ""}${usedIn(c, s)}</div>`;
+    <div class="cluster">${crossLink}${s.link ? link("Open source ↗", s.link, "plain push") : ""}</div>
+    ${c.view === "discover" ? sourceDetails(c,s) + transcript(s) : ""}
+  </div>`;
+}
+
+function sourceDetails(c, s) {
+  return (s.description && s.description !== s.title ? `<p class="copy">${esc(s.description)}</p>` : "") +
+    dayDetails(s) + usedIn(c, s);
+}
+
+function transcript(s) {
+  if (!s?.lines?.length) return "";
+  return panel("Transcript", `<div class="rail">${s.lines.map(([t, text], i) =>
+    `<button class="passage" data-act="passage" data-id="${i}"><span class="mono">${clock(t)}</span><span>${esc(text)}</span></button>`).join("")}</div>`,
+    '<span class="tag">Draft</span> ' + act("Clean takes", "takes", s.id, "sm"), false);
+}
+
+function sourceTabs(c, s, entries) {
+  if (s?.lines?.length) entries.transcript = ["Transcript", transcript(s)];
+  if (Object.keys(entries).length === 1) return Object.values(entries)[0][1];
+  return tabs("source-tools", "Source information", entries, c.sourceTool);
 }
 
 function matching(c) {
@@ -142,13 +168,17 @@ export function browse(c) {
   const s = c.lib.shots.get(c.params.shot) || found.find(f => f.s)?.s || c.lib.all[0];
   c.shot = s;
   const kinds = [...new Set(c.lib.all.map(s => s.kind))].sort();
-  return heading("Library", `<span id="select-tools">${c.selects.scenes.length ? act("Cut from selects", "stringout", "", "primary", "film") : ""}</span>`) +
-    `<div class="split"><div>${player(c, s)}</div><aside class="stack pin-top">
-    <div class="cluster"><input type="search" class="grow" id="search" placeholder="Find a shot, place or phrase" aria-label="Search footage" value="${esc(c.query)}">
+  const video = player(c, s);
+  const footage = `<div class="cluster"><input type="search" class="grow" id="search" placeholder="Find a shot, place or phrase" aria-label="Search footage" value="${esc(c.query)}">
     <select aria-label="Source" id="kind">${options([["", "All sources"], "Selects", ...kinds], c.kind)}</select></div>
     <div id="matches">${results(c)}</div>
     ${c.lib.pools.length ? panel("Archive pools", c.lib.pools.map((g, i) => act(g.title, "pool", i, "sm")).join("")) : ""}
-    </aside></div>`;
+`;
+  const entries = { footage: ["Footage", footage] };
+  const details = supporting(c, s) + sourceDetails(c, s);
+  if (details) entries.context = ["Context", details];
+  return heading("Library", `<span id="select-tools">${c.selects.scenes.length ? act("Cut from selects", "stringout", "", "", "film") : ""}</span>`) +
+    `<div class="split source-work"><div>${video}</div><aside class="stack pin-top">${sourceTabs(c,s,entries)}</aside></div>`;
 }
 
 export function log(c) {
@@ -166,18 +196,18 @@ export function log(c) {
   const transcript = g.messages.filter(m => m.text || m.english);
   const buttons = g.shots.map(t => row(t, "pick", t.id, s?.id === t.id, t.title,
     !t.fieldDate && !t.recorded && t.suggested && t.posted !== t.suggested ? "Suggested · Posted " + date(t.posted) : t.kind)).join("");
-  return heading(headingText, days) + `<div class="split">
-    <div class="stack">
-      ${s ? player(c, s) : empty("No recordings for this day", "You can keep working with messages and notes.", act("Import", "import"))}
-    </div>
-    <div class="stack">
-    ${s ? supporting(c, s) : ""}
-    ${panel("Field notes", field("Place or title", "title", c.doc.title, 0, "Optional") +
-      field("What happened?", "brief", c.doc.brief, 2, "A moment, a name or a question…"), act("Start an idea", "dayIdea", "", "sm"))}
-    ${buttons ? panel("Footage", `<div class="rail short">${buttons}</div>`, g.shots.length, false) : ""}
-    ${panel("Messages", `<input id="chatQuery" type="search" placeholder="Search all days" aria-label="Search all messages">
-      <div id="messages" class="rail">${chatRows(transcript)}</div>`, transcript.length)}
-    </div></div>`;
+  const footage = buttons ? panel("Recordings", `<div class="rail short">${buttons}</div>`, g.shots.length, false) : "";
+  const notes = panel("Field notes", field("Place or title", "title", c.doc.title, 0, "Optional") +
+    field("What happened?", "brief", c.doc.brief, 3, "A moment, a name or a question…"), act("Start an idea", "dayIdea", "", "sm"));
+  const messages = panel("Messages", `<input id="chatQuery" type="search" placeholder="Search all days" aria-label="Search all messages">
+    <div id="messages" class="rail">${chatRows(transcript)}</div>`, transcript.length);
+  const tools = {};
+  if (s) tools.footage = ["Footage", footage + supporting(c, s)];
+  tools.notes = ["Notes", notes + (s ? sourceDetails(c,s) : "")];
+  tools.messages = ["Messages", messages];
+  return heading(headingText, days) + `<div class="split source-work">
+    <div>${s ? player(c, s) : empty("No recordings for this day", "You can keep working with messages and notes.", act("Import", "import"))}</div>
+    <aside class="stack pin-top">${sourceTabs(c, s, tools)}</aside></div>`;
 }
 
 export function chatRows(messages) {
@@ -232,7 +262,12 @@ function filmstrip(s, range) {
 
 export function showRange(c) {
   const s = c.shot, v = $("#player"), r = c.range;
-  if (!s || !v || !r || !$("#source-time")) return;
+  if (!s || !r || !$("#range-length")) return;
+  $("#range-length").textContent = duration(r).toFixed(2) + " s selected";
+  $("#in").textContent = clock(r.in);
+  $("#out").textContent = clock(r.out);
+  $('[data-act="keep"]').textContent = isKept(c, r) ? "In selects" : "Keep";
+  if (!v || !$("#source-time")) return;
   if ($("#motion")) $("#motion").textContent = describeMotion(s, r);
   const slider = $("#source-time"), label = $("#source-clock");
   const band = $("#kept");

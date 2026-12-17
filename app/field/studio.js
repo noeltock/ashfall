@@ -132,7 +132,11 @@ async function route() {
   c.index = Math.max(0, parseInt(c.params.i, 10) || 0);
   c.mode = ["Script", "Storyboard", "Cut"].includes(c.params.mode) ? c.params.mode : "Script";
   c.trial = c.queryShots = c.candidate = undefined;
-  if (prev !== c.view) c.range = null;
+  if (prev !== c.view) {
+    const sameSource = [prev, c.view].every(v => ["library","log"].includes(v)) && c.params.shot === c.range?.shot;
+    if (!sameSource) c.range = null;
+    c.sourceTool = "footage";
+  }
   if (c.view === "library") {
     c.kind = c.params.kind || "";
     c.query = c.params.q || "";
@@ -270,6 +274,7 @@ async function start() {
   });
   function viewChange(e) {
     const tab = switchTab(e);
+    if (tab?.id === "source-tools") c.sourceTool = tab.key;
     if (tab?.id === "inspector") c.inspector = tab.key;
     if (tab?.id === "preferences") {
       c.params.tab = tab.key;
