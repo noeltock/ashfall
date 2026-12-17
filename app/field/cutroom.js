@@ -22,7 +22,9 @@ let room = null, quiet = true, waveQueue = Promise.resolve();
 function reveal() {
   const images = [...document.querySelectorAll(".desk img[data-src]")];
   const next = () => {
-    const im = images.shift();
+    // Another reveal may have claimed timeline frames during a trim redraw.
+    let im;
+    do { im = images.shift(); } while (im && (!im.isConnected || !im.dataset.src));
     if (!im) return;
     im.onload = im.onerror = next;
     im.src = im.dataset.src;
