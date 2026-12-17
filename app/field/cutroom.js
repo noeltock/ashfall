@@ -502,7 +502,8 @@ function mountStrip(c) {
 // The Cut tab's keyboard, as in a timeline editor. Keys are ignored while
 // typing, inside a dialog and away from the Cut tab.
 export function cutKeys(c, e, run) {
-  if (!room || !editing(c) || $("#sheet")?.open || typing(e.target)) return;
+  if (!room || !editing(c) || $("#sheet")?.open || typing(e.target) || e.defaultPrevented ||
+    e.target.closest(".film-actions, [role=tablist]")) return;
   const key = e.key.toLowerCase();
   if ((e.metaKey || e.ctrlKey) && key === "z") {
     if (c.undo?.id !== c.doc.id) return;

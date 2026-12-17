@@ -131,7 +131,7 @@ export function controls(c) {
     <span class="mono">${id + 1} / ${c.doc.scenes.length}</span>
     ${id < c.doc.scenes.length - 1 ? tool("Move later", "later", id, "right") : ""}
     ${here.shot && c.doc.kind === "film" ? act(here.locked ? "Unlock" : "Lock", "lock", id, "sm") : ""}
-    ${act("Duplicate", "duplicate", id, "ghost sm")}
+    ${act(here.shot ? "Duplicate shot" : "Duplicate line", "duplicate", id, "sm")}
     ${id && c.doc.kind === "film" && here.shot ? act("Try as opening", "opening", id, "sm") : ""}
     ${act("Remove", "remove", id, "ghost sm push")}
     ${c.undo?.id === c.doc.id ? act("Undo", "undo", "", "sm") : ""}
@@ -151,7 +151,7 @@ export function trim(c) {
   return panel("Shot " + (c.index + 1), `${source}${strip(c, s)}<div class="double trim-times">${edge("in", "In")}${edge("out", "Out")}</div>
     ${s.basis ? `<p class="meta">${esc(s.basis)}${s.anchor ? " · “" + esc(s.anchor) + "”" : ""}${s.approximate ? " · Approximate match" : ""}</p>` : ""}
     ${s.voice ? '<p class="meta">Move either edge to slide the picture under the same words.</p>' : ""}
-    <div class="cluster"><select aria-label="Aspect ratio" data-edit="ratio">${options(frameOptions, c.doc.ratio)}</select>
+    <div class="cluster">
     <select data-scene="fit" aria-label="Framing">${options([["fit", "Fit"], ["fill", "Fill"]], s.fit || "fit")}</select>
     ${s.fit === "fill" ? `<input class="grow" aria-label="Crop position" data-scene="crop" type="range" min="0" max="1" step="0.01" value="${s.crop ?? 0.5}">` : ""}
     ${option("mute", "Mute")}${option("clean", "Clean sound")}</div>
@@ -178,20 +178,24 @@ export function editor(c) {
         ${doc.scenes.length ? panel("Attached shots", scenes(lib, doc.scenes, "line", c.index), clock(length(doc.scenes)), false) + controls(c) : ""}
       </div><div class="stack pin-top"><div id="monitor">${monitor(c)}</div>${findShots(c)}</div></div>`;
   }
-  const header = heading(doc.title || "Untitled film", movieTabs(c) + `<select aria-label="Export size" title="Export size" data-edit="quality">${options([["preview","720"],["full","1080"]], doc.quality)}</select>` + act("Export", "export", "", "primary"),
-    [doc.type, doc.draftSpeech && "Draft captions", clock(length(doc.scenes)), doc.scenes.filter(s => !s.shot).length ? doc.scenes.filter(s => !s.shot).length + " without footage" : ""].filter(Boolean).join(" · "));
-  const foot = `<div class="cluster">${act("Edit brief", "brief", "", "sm")}${act("Duplicate film", "clone", "", "sm")}
+  const filmActions = `<div class="film-actions">
+    <button type="button" class="button" id="film-options" aria-expanded="false" aria-controls="film-menu">Film actions <span aria-hidden="true">⌄</span></button>
+    <div id="film-menu" hidden>
+    <label>Film frame<select aria-label="Film frame" data-edit="ratio">${options(frameOptions, doc.ratio)}</select></label>
+    ${act("Edit brief", "brief", "", "sm")}${act("Duplicate film", "clone", "", "sm")}
     ${act(doc.bed ? "Edit music" : "Music", "music", "", "sm")}
     ${doc.scenes.some(s => s.line) ? act(doc.speaker ? "Fit new take" : "Fit narration", "narrate", "", "sm") : ""}
     ${doc.scenes.some(s => s.shot) && !doc.scenes.some(s => s.voice || s.clean) ? act("Make another cut", "recut", "", "sm") : ""}
-    ${act("Earlier edits", "earlierPage", "", "sm")}${act("Download files", "handoff", "", "sm")}${link("All films →", "#films", "plain push")}</div>`;
+    ${act("Earlier edits", "earlierPage", "", "sm")}${act("Download files", "handoff", "", "sm")}${link("All films →", "#films", "plain")}</div></div>`;
+  const header = heading(doc.title || "Untitled film", movieTabs(c) + filmActions + `<select aria-label="Export size" title="Export size" data-edit="quality">${options([["preview","720"],["full","1080"]], doc.quality)}</select>` + act("Export", "export", "", "primary"),
+    [doc.type, doc.draftSpeech && "Draft captions", clock(length(doc.scenes)), doc.scenes.filter(s => !s.shot).length ? doc.scenes.filter(s => !s.shot).length + " without footage" : ""].filter(Boolean).join(" · "));
   if (c.mode === "Cut") {
     return header + `<div class="split equal cut-desk"><div class="stack pin-top">${cutPlayer(c)}</div>
       <div class="stack"><div id="trim">${trim(c)}</div></div></div>
       ${cutTimeline(c)}<div class="stack">
       ${doc.alignment ? `<p class="meta">${doc.alignment.matched} of ${doc.alignment.total} phrases matched · ${doc.scenes.filter(s => s.voice).length} cutaways${doc.voiceover && doc.scenes.some(s => !s.voice) ? " · " + doc.scenes.filter(s => !s.voice).length + " still need pictures" : ""}${doc.pictureSearchFailed ? " · Picture search unavailable" : ""}</p>` : ""}
-      ${controls(c)}${foot}</div>`;
+      ${controls(c)}</div>`;
   }
   return header + `<div class="split equal"><div class="stack">${c.mode === "Script" ? script(c) : board(c)}
-    ${controls(c)}${foot}</div><div class="stack pin-top"><div id="monitor">${monitor(c)}</div>${findShots(c)}</div></div>`;
+    ${controls(c)}</div><div class="stack pin-top"><div id="monitor">${monitor(c)}</div>${findShots(c)}</div></div>`;
 }

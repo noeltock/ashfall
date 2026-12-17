@@ -8,7 +8,7 @@ import { preferences } from "./preferences.js";
 import { editRule, ruleAction, settings, showSetup, updateSetting } from "./settings.js";
 import { $, act, clock, download, esc, icon, link, path, switchTab } from "./ui.js";
 import { loadPlayer } from "./playback.js";
-import { cutKeys, disposeCut, mountCut } from "./cutroom.js";
+import { cutKeys, disposeCut, mountCut, pauseCut } from "./cutroom.js";
 import { api, drafts } from "./workspace.js";
 import { library, ref, resolve } from "./library.js";
 import { showRange, archiveFilm, browse, chatRows, home, log, results, slate } from "./browse.js";
@@ -54,7 +54,8 @@ function nav() {
     ${c.archive ? "" : item(["start", views.start])}${item(["settings", views.settings])}</nav>`;
   const badge = c.sample ? '<span class="tag accent sample-badge">Sample project</span>' : "";
   $(".crumbs").innerHTML = link(c.settings.title || "My workspace", "#home", "plain") +
-    badge + `<span class="sep">/</span><span>${views[c.view][0]}</span>`;
+    badge + '<span class="sep">/</span>' + (c.doc?.kind === "film" ? link("Films", "#films", "plain") :
+      `<span>${views[c.view][0]}</span>`);
   document.title = views[c.view][0] + " · Ashfall";
 }
 
@@ -244,6 +245,20 @@ async function start() {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) for (const [id, p] of c.store.pending) if (!p.error) c.store.flush(id).catch(() => {});
   });
+  function filmMenu(open, focus = false) {
+    const button = $("#film-options");
+    if (!button) return;
+    if (open) pauseCut();
+    button.setAttribute("aria-expanded", String(open));
+    $("#film-menu").hidden = !open;
+    if (focus) button.focus();
+  }
+  document.addEventListener("focusin", e => {
+    if (!e.target.closest(".film-actions")) filmMenu(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && $("#film-options[aria-expanded=true]")) filmMenu(false, true);
+  });
   function viewChange(e) {
     const tab = switchTab(e);
     if (tab?.id === "preferences") {
@@ -254,6 +269,8 @@ async function start() {
   document.addEventListener("keydown", viewChange);
   document.addEventListener("click", viewChange);
   document.addEventListener("click", e => {
+    if (e.target.closest("#film-options")) return filmMenu($("#film-menu").hidden);
+    if (!e.target.closest("#film-menu label")) filmMenu(false);
     const rule = e.target.closest("[data-rule]");
     if (rule) return ruleAction(c, rule);
     const setup = e.target.closest("[data-setup]");
