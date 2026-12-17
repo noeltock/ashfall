@@ -1,6 +1,6 @@
 # Editing knowledge
 
-Ashfall includes a handbook for shaping a film and two optional terminology packs. Search them from **Settings → Editing notes**. Discover and review actions open the same search with an editing question already filled in. The handbook also reads as ordinary Markdown under `knowledge/handbook/` with no model or server running.
+Ashfall includes a handbook for shaping a film and five optional terminology packs. Search them from **Settings → Editing notes**. Discover and review actions open the same search with an editing question already filled in. The handbook also reads as ordinary Markdown under `knowledge/handbook/` with no model or server running.
 
 ## Read the handbook
 
@@ -10,16 +10,20 @@ Ashfall includes a handbook for shaping a film and two optional terminology pack
 - [Interviews and narration](../knowledge/handbook/04-interviews-and-narration.md) covers the sound story, retakes, cutaways and refitting a voice.
 - [Captions and sound](../knowledge/handbook/05-captions-and-sound.md) covers timed thoughts, draft translation, text placement and the exported mix.
 - [Appeals and review](../knowledge/handbook/06-appeals-and-review.md) covers the ask, dignity, comparisons, playback and an editable handoff.
+- [Checking against official reports](../knowledge/handbook/07-checking-against-official-reports.md) covers attributing figures, rising counts and conflicting reports.
+- [Graphic content and platforms](../knowledge/handbook/08-graphic-content-and-platforms.md) covers setting, warning screens, on-screen context, cover frames and separate cuts.
+- [Field speech and speech drafts](../knowledge/handbook/09-field-speech-and-speech-drafts.md) covers slang numbers, mixed speech, swearing and phantom phrases.
+- [Clocks and dates](../knowledge/handbook/10-clocks-and-dates.md) covers drifting camera clocks, forwarded files and photo times.
 
 Each entry starts from an observable problem, proposes a reversible edit, explains how to compare it and states when the advice may not apply. The exercises are fictional. Timings and performance claims are not universal laws. Guidance never blocks a save or an export.
 
 ## Choose terminology packs
 
-Open **Search notes and choose packs**. Under **Terminology packs**, select either pack, both or neither, then choose **Save packs and search**. The project records the displayed versions in its normal settings revision. Both packs are off by default. Search a phrase or an English misreading to see context, variants, a suggested reading and a counterexample.
+Open **Search notes and choose packs**. Under **Terminology packs**, select any of the packs or none, then choose **Save packs and search**. The project records the displayed versions in its normal settings revision. All packs are off by default. Search a phrase or an English misreading to see context, variants, a suggested reading and a counterexample.
 
 A pack offers draft advice only. It does not alter a source transcript or a saved subtitle, identify a person or confirm an event. A typed subtitle wins. Removing a pack leaves captions and edits unchanged. If bundled advice changes, search labels its current version and shows that an update is available. Saving the selection records acceptance of that displayed version. Search can show the current draft advice before that acceptance and identifies the version it used.
 
-Pack IDs are `russian-invasion-of-ukraine-2022-present` and `animal-rescue-and-care`. Each folder contains a readable `entries.md` and a `manifest.json` declaring its ID, label, languages, version and licence. Entry keys remain stable as wording improves. Pack folders are application resources and are never written into a project.
+Pack IDs are `russian-invasion-of-ukraine-2022-present`, `animal-rescue-and-care`, `emergency-medicine`, `rescue-and-extrication` and `munitions-and-air-threats`. Each folder contains a readable `entries.md` and a `manifest.json` declaring its ID, label, languages, version and licence. Entry keys remain stable as wording improves. Pack folders are application resources and are never written into a project.
 
 ## Keep project notes private
 

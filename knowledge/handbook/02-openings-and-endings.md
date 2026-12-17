@@ -8,6 +8,10 @@ If the first moments are explanation before anything happens, duplicate the film
 
 If the viewer must choose between reading a headline and understanding the shot, shorten the line or simplify the picture. Test a single plain sentence that identifies the unresolved situation. Start with fewer words and hold them long enough to read once while still seeing the action. Compare it at the intended viewing size with the sound off. Remove decorative text that competes with subtitles. The best duration depends on vocabulary, movement and audience. An opening target is a prompt to experiment, not a measured threshold for success.
 
+## Open on movement, with any title on top
+
+If a film opens on a photograph with sound running underneath, find a recording of the same moment and open on that instead. Put the title or cover text over the moving shot so the first seconds carry both the promise and the action. Compare the two openings on a phone with the sound off. A slow zoom on a still does not replace movement and can read as a placeholder. Choose a shot that moves within its first second and stays readable under the text. Keep a photograph only when it is the sole record of the moment, and say so in the edit notes.
+
 ## Let a reply and reaction finish
 
 If a question is followed by a hurried cut, extend the source range through the answer and the first meaningful response. Watch beyond the spoken last word for a gesture, look or physical result. Compare the extra hold with the shorter cut at normal speed. Keep it when it changes what the viewer understands. Shorten it when nothing new happens. Do not preserve every pause automatically, and do not remove a pause that makes the answer comprehensible merely to meet a duration target.

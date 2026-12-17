@@ -34,7 +34,7 @@ class Knowledge(unittest.TestCase):
             studio = self.studio(folder, {'packs': packs})
             cut = studio.work.save({'kind': 'film', 'id': 'cut', 'scenes': [{'line': 'My typed caption'}]})
             before = studio.work.docs()
-            results = shelf(studio, 'cells flight')['matches']
+            results = shelf(studio, 'cells flight collar unblocking')['matches']
             self.assertEqual({m['pack'] for m in results if m['pack']}, set(packs))
             self.assertEqual(studio.work.docs(), before)
             self.assertTrue(any('Counterexample' in m['text'] for m in results))

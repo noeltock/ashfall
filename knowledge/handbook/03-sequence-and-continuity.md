@@ -16,6 +16,10 @@ If the body repeats the opening or shows the same action from overlapping ranges
 
 If every shot has the same length, test a shorter connecting shot and a longer action or reaction. Let the information inside each shot determine when it ends. First watch with music off so the beat does not choose every cut. Then restore sound and compare the movement, speech and rhythm together. Keep a long shot when the action continues to develop. Tighten it when the subject has finished and only waiting remains. Average shot length is a description of an edit, not a recipe that guarantees attention.
 
+## Use a still only when no recording exists
+
+If a photograph stands in for a moment that a camera also recorded, find the recording by time and subject and use it with its own sound. Compare the sequence with the still and with the recording at full speed. A frozen frame stops the action that the cut is building. A still with borrowed sound joins two moments that were never together. Keep the photograph in the library with its capture time and place, because reports, print and posts still need it. Use it in the film only when nothing moving shows that moment, and hold it no longer than the information takes.
+
 ## Check a crop as a new composition
 
 If a landscape shot enters a tall film, inspect the whole selected range in the new frame. Follow faces, hands, carried objects and entrances near the edges. Compare fill with fit and a different horizontal position. Watch motion rather than judging a single poster frame. Keep the wider composition when the tighter crop removes the evidence the line depends on. A version in another ratio needs its own review because new cropping can lose the action even when the timing is identical.
