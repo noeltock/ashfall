@@ -21,7 +21,8 @@ pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='Ashfall',
           console=False, target_arch='arm64', codesign_identity=None)
 collection = COLLECT(exe, a.binaries, a.datas, name='Ashfall')
-app = BUNDLE(collection, name='Ashfall.app', bundle_identifier='studio.ashfall.desktop',
+app = BUNDLE(collection, name='Ashfall.app', icon=str(root / 'desktop' / 'Ashfall.icns'),
+             bundle_identifier='studio.ashfall.desktop',
              info_plist={'CFBundleShortVersionString': '0.1.0',
                          'NSHighResolutionCapable': True,
                          'LSMinimumSystemVersion': '12.0'})

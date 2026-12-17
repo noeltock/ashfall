@@ -50,6 +50,7 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 return str(ROOT / 'app/field/index.html')
             if re.fullmatch(r'/field/[a-z]+\.(?:css|js)', route) or route in (
                     '/shared/shell.css', '/shared/tokens.css', '/shared/components.css',
+                    '/shared/afterprint.svg', '/shared/favicon.svg',
                     '/shared/icons.js', '/shared/time.js', '/shared/query.js'):
                 file = ROOT / 'app' / route[1:]
                 if file.is_file() and not file.is_symlink():

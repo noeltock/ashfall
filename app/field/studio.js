@@ -47,7 +47,7 @@ function saving() {
 }
 function nav() {
   const item = ([k, [label, shape]]) => `<a href="#${k}" ${k === c.view ? 'aria-current="page"' : ""} title="${label}">${icon(shape)}<span class="label">${label}</span></a>`;
-  $(".sidebar").innerHTML = `<a class="brand" href="#home"><span class="mark">${icon("film")}</span><span class="label">Ashfall</span></a>
+  $(".sidebar").innerHTML = `<a class="brand" href="#home" aria-label="Ashfall home"><span class="mark" aria-hidden="true"></span><span class="label">Ashfall</span></a>
     <nav class="nav">${Object.entries(views).slice(0, -2).map(item).join("")}</nav>
     <nav class="nav nav-foot">${c.archive ? `<a href="${esc(c.lib.home)}" title="Back to archive">${icon("left")}<span class="label">Back to archive</span></a>` : ""}
     ${c.archive ? "" : item(["start", views.start])}${item(["settings", views.settings])}</nav>`;
