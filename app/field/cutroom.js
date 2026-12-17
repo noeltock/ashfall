@@ -76,8 +76,10 @@ export function cutTimeline(c) {
   const ticks = Array.from({ length: Math.floor(total / step) + 1 }, (_, n) => n * step).filter(v => v / total < .97)
     .map(v => `<span class="tick mono" style="left:${(v / total * 100).toFixed(3)}%">${v ? clock(v).replace(/\.0$/, "") : "0"}</span>`).join("");
   const blocks = seq.map(x => `<button class="tl-clip${x.i === c.index ? " on" : ""}" type="button" data-clip="${x.i}"
+    aria-label="Shot ${x.i + 1}, ${x.len.toFixed(1)} seconds" aria-pressed="${x.i === c.index}"
     style="flex:${x.len.toFixed(3)} 1 0" title="${esc(x.scene.line || x.scene.label || "Shot " + (x.i + 1))} · ${x.len.toFixed(1)} s">
-    ${thumb(shotAt(c.lib, x.scene, (x.scene.in + x.scene.out) / 2)).replace(' src="', ' data-src="')}<span class="mono">${x.len.toFixed(1)}</span></button>`).join("");
+    ${thumb(shotAt(c.lib, x.scene, (x.scene.in + x.scene.out) / 2)).replace(' src="', ' data-src="')}
+    <span class="tl-name">Shot ${x.i + 1}</span><span class="mono">${x.len.toFixed(1)} s</span></button>`).join("");
   const zoom = `<select class="sm" id="tl-zoom" aria-label="Timeline zoom">${[[1, "Fit"], [2, "2×"], [4, "4×"], [8, "8×"]]
     .map(([v, n]) => `<option value="${v}"${v === (c.zoom || 1) ? " selected" : ""}>${n}</option>`).join("")}</select>`;
   return panel("Timeline", `<div class="tl-scroll" id="tl-scroll"><div class="tl" id="tl" style="width:${(c.zoom || 1) * 100}%">
@@ -186,8 +188,8 @@ function createRoom(c, frame) {
     const head = $("#tl-head");
     if (head) head.style.left = (pos / (total || 1) * 100).toFixed(3) + "%";
     const scroll = $("#tl-scroll");
-    if (playing && scroll && scroll.scrollWidth > scroll.clientWidth) {
-      const x = scroll.scrollWidth * pos / (total || 1);
+    if (scroll && scroll.scrollWidth > scroll.clientWidth) {
+      const x = head.parentElement.clientWidth * pos / (total || 1);
       if (x < scroll.scrollLeft || x > scroll.scrollLeft + scroll.clientWidth - 40) scroll.scrollLeft = Math.max(0, x - scroll.clientWidth * .2);
     }
     const x = at(cur);
@@ -296,7 +298,11 @@ function createRoom(c, frame) {
   // so its strip never asks the studio for frames in the middle of a cut.
   let behind = false;
   function follow() {
-    document.querySelectorAll(".tl-clip").forEach(b => b.classList.toggle("on", Number(b.dataset.clip) === c.index));
+    document.querySelectorAll(".tl-clip").forEach(b => {
+      const active = Number(b.dataset.clip) === c.index;
+      b.classList.toggle("on", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
     if (playing) {
       behind = true;
       $("#trim").inert = true;
@@ -307,8 +313,7 @@ function createRoom(c, frame) {
     $("#trim").inert = false;
     $("#pause-edit").hidden = true;
     behind = false;
-    if ($("#trim")) $("#trim").innerHTML = trim(c);
-
+    $("#trim").innerHTML = trim(c);
     mountStrip(c);
   }
   function paint() {

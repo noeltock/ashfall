@@ -457,11 +457,36 @@
 .tl { position: relative; display: grid; gap: 4px; min-width: 100%; }
 .tl-ruler { position: relative; height: 20px; border-bottom: 1px solid var(--line); }
 .tl-ruler .tick { position: absolute; top: 0; padding-left: 4px; border-left: 1px solid var(--line-strong); font-size: var(--text-xs); color: var(--muted); line-height: 20px; white-space: nowrap; }
-.tl-clips { display: flex; gap: 2px; height: 52px; }
-.tl-clip { position: relative; min-width: 6px; padding: 0; border: 0; border-radius: var(--radius-xs); overflow: hidden; background: var(--card); cursor: pointer; }
-.tl-clip img, .tl-clip .blank { display: block; width: 100%; height: 100%; object-fit: cover; }
-.tl-clip .mono { position: absolute; left: 4px; bottom: 2px; font-size: var(--text-xs); color: var(--on-video); text-shadow: 0 1px 2px #000; }
-.tl-clip.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.tl-clips { display: flex; height: 52px; }
+.tl-clip:not(:last-child) { box-shadow: inset -2px 0 var(--surface-2); }
+.tl-clip {
+  container: clip / inline-size;
+  display: flex;
+  position: relative;
+  min-width: 0;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  background: var(--hover);
+  cursor: pointer;
+}
+.tl-clip:hover { background: var(--button-hover); }
+.tl-clip img, .tl-clip .blank { display: block; width: 56px; height: 100%; object-fit: cover; flex: none; }
+.tl-clip .tl-name { font-size: var(--text-sm); font-weight: 550; padding-left: var(--space-2); white-space: nowrap; }
+.tl-clip .mono { font-size: var(--text-sm); margin-left: auto; padding: 0 var(--space-2); white-space: nowrap; }
+.tl-clip.on { background: var(--accent-soft); }
+.tl-clip.on :is(.tl-name,.mono) { color: var(--accent); }
+.tl-clip.on::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--accent); border-radius: inherit; }
+@container clip (max-width: 188px) {
+  .tl-clip .tl-name { display: none; }
+  .tl-clip img, .tl-clip .blank { width: 42%; }
+}
+@container clip (max-width: 117px) {
+  .tl-clip .mono { display: none; }
+  .tl-clip img, .tl-clip .blank { width: 100%; }
+}
 .tl-clip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .tl-audio { position: relative; height: 36px; border-radius: var(--radius-xs); background: var(--card); color: var(--wave); }
 .tl-audio canvas { display: block; width: 100%; height: 100%; }
@@ -586,7 +611,7 @@
   align-content: start;
   gap: var(--space-2);
   height: calc(var(--monitor-height) - 166px);
-  min-height: 150px;
+  min-height: 154px;
   padding: var(--space-3);
   overflow-y: auto;
 }
