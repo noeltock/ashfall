@@ -152,7 +152,7 @@ function createRoom(c, frame) {
   }
   async function park(v, x, time) {
     const ticket = ++v.ticket;
-    v.dataset.i = "";
+    delete v.dataset.i;
     const shot = resolve(c.lib, x.scene);
     const src = await media(shot, false);
     const voice = x.scene.voice && !x.scene.mute ? resolve(c.lib, x.scene.voice) : null;
@@ -162,14 +162,21 @@ function createRoom(c, frame) {
     v.style.cssText = framing(x.scene);
     v.hasVoice = !!sound;
     v.voice.pause();
-    if (sound && !v.voice.src.endsWith(sound)) v.voice.src = sound;
+    if (sound && (v.voice.error || !v.voice.src.endsWith(sound))) v.voice.src = sound;
     v.muted = !!c.cutMuted || !!x.scene.mute || v.hasVoice;
     v.voice.muted = !!c.cutMuted;
-    if (!v.src.endsWith(src)) {
+    if (v.error || !v.src.endsWith(src)) {
       v.src = src;
       await new Promise((ok, fail) => {
-        v.addEventListener("loadedmetadata", ok, { once: true });
-        v.addEventListener("error", () => fail(new Error(`Shot ${x.i + 1} is offline. Reconnect its drive.`)), { once: true });
+        // A deck is reused throughout the film. Retire both listeners together.
+        const loaded = () => { v.removeEventListener("error", offline); ok(); };
+        const offline = () => {
+          v.removeEventListener("loadedmetadata", loaded);
+          if (gone || v.ticket !== ticket) return ok();
+          fail(new Error(`Shot ${x.i + 1} is offline. Reconnect its drive.`));
+        };
+        v.addEventListener("loadedmetadata", loaded, { once: true });
+        v.addEventListener("error", offline, { once: true });
       });
       if (gone || v.ticket !== ticket) return false;
     }
@@ -208,6 +215,7 @@ function createRoom(c, frame) {
   }
   // Put shot k on screen, `into` seconds past its start.
   function show(k, into = 0, swap = false) {
+    status.replaceChildren();
     cur = clamp(k, 0, seq.length - 1);
     const x = seq[cur];
     into = clamp(into, 0, x.len);
@@ -245,9 +253,13 @@ function createRoom(c, frame) {
     if (v.hasVoice && !seq[cur].scene.mute) v.voice.play().catch(() => {});
     return v.play();
   }
+  function reportError(error) {
+    if (gone) return;
+    status.innerHTML = `${esc(error.message)} ${act("Retry preview", "reloadPreview", "", "sm")}`;
+  }
   function fail(error) {
     pause();
-    status.textContent = error.message;
+    reportError(error);
   }
   async function play() {
     if (!seq.length) return;
@@ -282,6 +294,10 @@ function createRoom(c, frame) {
     frameId = 0;
     if (!playing || gone) return;
     const v = vids[live], x = seq[cur];
+    if (v.error || (v.hasVoice && v.voice.error)) {
+      fail(new Error(`Shot ${x.i + 1} lost its ${v.error ? "picture" : "narration"}. Reconnect the source.`));
+      return;
+    }
     if (Number(v.dataset.i) === x.i && !v.seeking && v.readyState >= 2) {
       if (v.currentTime >= x.scene.out - .012 || v.ended) advance();
       else { setPos(x.start + Math.max(0, v.currentTime - x.scene.in)); syncVoice(v, x); }
@@ -293,7 +309,7 @@ function createRoom(c, frame) {
     pause();
     if (!seq.length) return;
     const { k, into } = locate(clamp(t, 0, total));
-    show(k, into).catch(e => { status.textContent = e.message; });
+    show(k, into).catch(reportError);
   }
   // While playing, only the timeline follows; the shot panel catches up on pause
   // so its strip never asks the studio for frames in the middle of a cut.
@@ -355,7 +371,7 @@ function createRoom(c, frame) {
     if (!b) return;
     pause();
     const k = indexOf(Number(b.dataset.clip));
-    if (k >= 0) show(k, 0).catch(e => { status.textContent = e.message; });
+    if (k >= 0) show(k, 0).catch(reportError);
   });
   document.querySelectorAll(".tl-scrub").forEach(el => el.addEventListener("pointerdown", e => {
     if (e.button !== 0) return;
@@ -385,7 +401,7 @@ function createRoom(c, frame) {
       const k = d < 0 && into > .3 ? cur : cur + d;
       if (k < 0 || k >= seq.length) return;
       pause();
-      show(k, 0).catch(e => { status.textContent = e.message; });
+      show(k, 0).catch(reportError);
     },
     mute() {
       c.cutMuted = !c.cutMuted;
@@ -416,7 +432,7 @@ function createRoom(c, frame) {
     const k = Math.max(0, indexOf(c.index));
     const saved = c.cutAt?.id === c.doc.id ? c.cutAt.pos : null;
     const inside = saved != null && saved >= seq[k].start && saved <= seq[k].start + seq[k].len;
-    const first = show(k, inside ? saved - seq[k].start : 0).catch(e => { status.textContent = e.message; });
+    const first = show(k, inside ? saved - seq[k].start : 0).catch(reportError);
     if (quiet) Promise.race([Promise.all([first, standbyReady]), new Promise(ok => setTimeout(ok, 4000))])
       .then(() => { if (gone) return; quiet = false; reveal(); paint(); });
   } else status.textContent = "Add footage to a line to play the cut.";
