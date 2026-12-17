@@ -41,10 +41,22 @@ function handle(error) {
 function saving() {
   const pending = c.store.pending;
   const failed = [...pending].find(([, p]) => p.error);
-  $("#saving").innerHTML = failed ? `Not saved · ${esc(failed[1].error.message)}
-    ${act("Retry", "retry", failed[0], "sm")} ${act("Download draft", "backup", failed[0], "sm")}
-    ${["note", "film"].includes(c.store.get(failed[0]).kind) ? act("Save copy", "fork", failed[0], "sm") : ""}` :
-    pending.size ? "Saving…" : "Saved";
+  $("#saving").textContent = failed ? "" : pending.size ? "Saving…" : "Saved";
+  const error = $("#save-error");
+  error.hidden = !failed;
+  if (!failed) {
+    error.replaceChildren();
+    return;
+  }
+  const [id, entry] = failed;
+  const doc = c.store.get(id);
+  if (error.dataset.id === id && error.querySelector(".reason")?.textContent === entry.error.message) return;
+  error.dataset.id = id;
+  error.innerHTML = `<div class="grow"><strong>Changes not saved${doc.title ? " · " + esc(doc.title) : ""}</strong>
+    <div class="reason">${esc(entry.error.message)}</div></div>
+    <div class="cluster">${act("Retry", "retry", id, "sm")}
+    ${act("Download draft", "backup", id, "sm")}
+    ${["note", "film"].includes(doc.kind) ? act("Save copy", "fork", id, "sm") : ""}</div>`;
 }
 function nav() {
   const item = ([k, [label, shape]]) => `<a href="#${k}" ${k === c.view ? 'aria-current="page"' : ""} title="${label}">${icon(shape)}<span class="label">${label}</span></a>`;

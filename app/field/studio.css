@@ -774,3 +774,16 @@
 }
 .writing-desk .script-line.active .mono { color: var(--accent); }
 .writing-desk .board .tile.active .row-meta { color: var(--accent); }
+
+/* Save recovery must remain reachable even while an export is running. */
+#save-error:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: var(--space-3) var(--space-5);
+  background: var(--danger-soft);
+  font-size: var(--text-sm);
+}
+#save-error .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; max-height: 16vh; overflow: auto; }
+#save-error .cluster { display: flex; gap: var(--space-2); }
+#save-error strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
