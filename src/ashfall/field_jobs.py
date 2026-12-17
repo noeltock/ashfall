@@ -10,7 +10,7 @@ import time
 import uuid
 
 from .protect import available
-from .field_render import FPS, frame_count, render
+from .field_render import DESTINATIONS, FPS, frame_count, render
 
 MEDIA_KEY = re.compile(r'[0-9a-f]{32}')
 
@@ -149,7 +149,7 @@ class Studio:
                        quality=film.get('quality', 'preview'), bed=bed,
                        progress=lambda p: job.update(progress=p))
                 value = {'id': uid, 'film': key, 'group': film.get('parent', key), 'rev': rev, 'title': film.get('title') or 'Untitled film', 'ratio': film['ratio'],
-                         'quality': film.get('quality', 'preview'), 'saved': time.time(), 'file': '/field/exports/' + uid + '.mp4',
+                         'quality': film.get('quality', 'preview'), 'madeFor': DESTINATIONS.get(film.get('destination'), ('',))[0], 'saved': time.time(), 'file': '/field/exports/' + uid + '.mp4',
                          'protected': protected, 'redactions': refs, 'seconds': sum(frame_count(s['out'] - s['in']) for s in scenes) / FPS}
                 if not self.current(value):
                     raise ValueError('Protection changed during export. Check the source and masks.')

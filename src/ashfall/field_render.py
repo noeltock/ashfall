@@ -20,6 +20,22 @@ from pathlib import Path
 
 SIZES = {'16:9': (1280, 720), '4:5': (720, 900),
          '9:16': (720, 1280), '1:1': (720, 720)}
+# Where a film is going, by the frame each platform's own upload guidance
+# recommends. Full size is 1.5 times SIZES: 1080×1920, 1080×1350, 1080×1080, 1920×1080.
+DESTINATIONS = {
+    'vertical': ('Reels, Stories, TikTok, Shorts', '9:16'),
+    'feed': ('Instagram or Facebook feed', '4:5'),
+    'linkedin': ('LinkedIn', '4:5'),
+    'square': ('Square post', '1:1'),
+    'landscape': ('YouTube, website or screen', '16:9'),
+}
+
+
+def destinations():
+    """The destination choices with their full-size dimensions, for the studio."""
+    return [{'id': key, 'name': name, 'ratio': ratio,
+             'width': SIZES[ratio][0] * 3 // 2, 'height': SIZES[ratio][1] * 3 // 2}
+            for key, (name, ratio) in DESTINATIONS.items()]
 FPS = 30
 
 

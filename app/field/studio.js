@@ -203,11 +203,19 @@ function input(e) {
     c.doc.scenes[c.index][k] = el.value;
     const overlay = $(`[data-overlay="${k}"]`);
     if (overlay) overlay.textContent = el.value;
+  } else if (edit === "destination" && c.doc.kind === "film") {
+    const d = (c.destinations || []).find(x => x.id === el.value);
+    if (d) Object.assign(c.doc, { destination: d.id, ratio: d.ratio, quality: "full" });
+    else if (el.value === "draft") c.doc.quality = "preview";
+    draw();
   } else if (edit) {
     c.doc[edit] = edit === "shotLength" ? Number(el.value) :
       edit === "memory" ? (el.checked ? "on" : "off") : el.value;
     if (c.doc.kind === "settings") updateSetting(c, edit);
-    if (edit === "ratio" && c.doc.kind === "film") draw();
+    if (edit === "ratio" && c.doc.kind === "film") {
+      if (c.destinations?.find(d => d.id === c.doc.destination)?.ratio !== c.doc.ratio) delete c.doc.destination;
+      draw();
+    }
   } else if (scene === "crop") {
     c.doc.scenes[c.index].crop = Number(el.value);
     const p = $("#player");
@@ -229,6 +237,7 @@ async function start() {
   c.projectDirectory = info.projectDirectory;
   c.ffmpeg = info.ffmpeg;
   c.director = info.director;
+  c.destinations = info.destinations || [];
   c.selects = c.store.get("selects") || { kind: "selects", id: "selects", scenes: [] };
   c.settings = c.store.get("settings") || { kind: "settings", id: "settings", ratio: "16:9", title: c.archive ? "Archive" : "" };
   $("#sidebar").innerHTML = icon("menu");

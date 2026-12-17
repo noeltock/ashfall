@@ -30,6 +30,10 @@ def check_doc(doc):
         raise ValueError('Unknown workspace item.')
     if doc.get('ratio', '16:9') not in RATIOS:
         raise ValueError('Choose a supported frame size.')
+    if 'destination' in doc:
+        from .field_render import DESTINATIONS
+        if doc['destination'] not in DESTINATIONS or DESTINATIONS[doc['destination']][1] != doc.get('ratio', '16:9'):
+            raise ValueError('Choose where the film is going again.')
     if kind in ('note', 'film', 'selects'):
         if not isinstance(doc.get('scenes'), list) or len(doc['scenes']) > 1000:
             raise ValueError('Keep a sequence under 1,000 shots.')

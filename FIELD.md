@@ -169,7 +169,7 @@ To compare drafts outside the app, download their JSON files. With Node.js insta
 
 ## What leaves the edit
 
-- **Export** makes a local H.264/AAC MP4 at 30 fps. Choose 720 or 1080 for the shorter side of a landscape, portrait, square or 4:5 frame. The renderer works from prepared copies. Check the export for final sound, framing and typography.
+- **Export** makes a local H.264/AAC MP4 at 30 fps. Pick where the film is going beside **Export**: Reels, Stories, TikTok and Shorts (1080×1920), an Instagram or Facebook feed or LinkedIn (1080×1350), a square post (1080×1080), or YouTube, a website or a screen (1920×1080). The frame and size follow from the choice. **Quick draft** renders the same frame at 720 for a fast check. Changing the destination changes the frame, so check the framing of each shot afterwards. The renderer works from prepared copies. Check the export for final sound, framing and typography.
 - Script lines without pictures stay in the script. Only placed shots play in the cut. Choose **Use script line** for a caption, or edit timed cues individually.
 - **Download files** gives you a timecoded CSV shot list, a plain text script, SRT captions or a JSON draft. The draft references media IDs within the workspace.
 

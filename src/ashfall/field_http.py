@@ -167,11 +167,13 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 return self.reply(shelf(studio, query.get('q', '').strip(), query.get('story', '').strip()))
             elif action == 'workspace':
                 from .field_director import weights
+                from .field_render import destinations
                 project = self.server.project if sample else None
                 return self.reply({'docs': studio.work.docs(), 'archive': bool(studio.bridge), 'director': bool(weights()),
                                    'sample': sample, 'projectUrl': project.url if project else '',
                                    'projectDirectory': str(PROJECTS) if sample else '',
-                                   'ffmpeg': bool(shutil.which('ffmpeg') and shutil.which('ffprobe')), 'job': studio.job})
+                                   'ffmpeg': bool(shutil.which('ffmpeg') and shutil.which('ffprobe')), 'job': studio.job,
+                                   'destinations': destinations()})
             elif action == 'catalog':
                 return self.reply(studio.catalog())
             elif action == 'versions':

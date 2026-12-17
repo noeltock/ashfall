@@ -37,6 +37,15 @@ function strip(c, s) {
 export const stripStats = s => `${duration(s).toFixed(2)} s`;
 
 const frameOptions = ["16:9", "4:5", "9:16", "1:1"];
+// Pick where the film is going; the frame and export size follow from it.
+function madeFor(c) {
+  const doc = c.doc, list = c.destinations || [];
+  const current = doc.quality !== "full" ? "draft" : list.some(d => d.id === doc.destination) ? doc.destination : "";
+  const items = [...(current ? [] : [["", `Made for… (now ${doc.ratio || "16:9"})`]]),
+    ...list.map(d => [d.id, `${d.name} · ${d.width}×${d.height}`]),
+    ["draft", `Quick draft · ${doc.ratio || "16:9"} at 720`]];
+  return `<select aria-label="Made for" title="Where the film is going sets its frame and export size" data-edit="destination">${options(items, current)}</select>`;
+}
 const tabs = ["Script", "Storyboard", "Cut"];
 const movieTabs = c => `<div class="seg">${tabs.map(name =>
   `<button class="segb" data-act="tab" data-id="${name}" aria-pressed="${c.mode === name}">${name}</button>`).join("")}</div>`;
@@ -200,7 +209,7 @@ export function editor(c) {
     ${doc.scenes.some(s => s.line) ? act(doc.speaker ? "Fit new take" : "Fit narration", "narrate", "", "sm") : ""}
     ${doc.scenes.some(s => s.shot) && !doc.scenes.some(s => s.voice || s.clean) ? act("Make another cut", "recut", "", "sm") : ""}
     ${act("Earlier edits", "earlierPage", "", "sm")}${act("Download files", "handoff", "", "sm")}${link("All films →", "#films", "plain")}</div></div>`;
-  const header = heading(doc.title || "Untitled film", movieTabs(c) + filmActions + `<select aria-label="Export size" title="Export size" data-edit="quality">${options([["preview","720"],["full","1080"]], doc.quality)}</select>` + act("Export", "export", "", "primary"),
+  const header = heading(doc.title || "Untitled film", movieTabs(c) + filmActions + madeFor(c) + act("Export", "export", "", "primary"),
     [doc.type, doc.draftSpeech && "Draft captions", clock(length(doc.scenes)), doc.scenes.filter(s => !s.shot).length ? doc.scenes.filter(s => !s.shot).length + " without footage" : ""].filter(Boolean).join(" · "));
   if (c.mode === "Cut") {
     return header + `<div class="split cut-desk"><div class="stack pin-top">${cutPlayer(c)}</div>
