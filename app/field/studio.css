@@ -445,3 +445,27 @@
 .strip-handle::after { content: ""; position: absolute; inset: 18px 5px; border-radius: 1px; background: var(--highlight-ink); }
 .strip-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 1; }
 .strip-head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
+.strip-wave { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 45%; color: var(--wave-hi); pointer-events: none; }
+
+/* Cut player: two decks share the frame; only the live one shows. */
+.cut-frame { cursor: pointer; }
+.cut-frame video.deck { visibility: hidden; }
+.cut-frame video.deck.live { visibility: visible; }
+.transport { gap: var(--space-1, 4px); }
+.cut-clock { margin-left: var(--space-2, 8px); font-variant-numeric: tabular-nums; }
+
+/* Timeline: a ruler, every shot at its length, the film's sound, a playhead. */
+.tl-scroll { overflow-x: auto; overflow-y: hidden; padding: 0 var(--space-4, 16px) var(--space-3, 12px); }
+.tl { position: relative; display: grid; gap: 4px; min-width: 100%; }
+.tl-ruler { position: relative; height: 20px; border-bottom: 1px solid var(--line); }
+.tl-ruler .tick { position: absolute; top: 0; padding-left: 4px; border-left: 1px solid var(--line-strong); font-size: var(--text-xs); color: var(--muted); line-height: 20px; white-space: nowrap; }
+.tl-clips { display: flex; gap: 2px; height: 64px; }
+.tl-clip { position: relative; min-width: 6px; padding: 0; border: 0; border-radius: var(--radius-xs); overflow: hidden; background: var(--card); cursor: pointer; }
+.tl-clip img, .tl-clip .blank { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tl-clip .mono { position: absolute; left: 4px; bottom: 2px; font-size: var(--text-xs); color: var(--on-video); text-shadow: 0 1px 2px #000; }
+.tl-clip.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.tl-clip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tl-audio { position: relative; height: 48px; border-radius: var(--radius-xs); background: var(--card); color: var(--wave); }
+.tl-audio canvas { display: block; width: 100%; height: 100%; }
+.tl-scrub { cursor: col-resize; touch-action: none; user-select: none; }
+.tl-head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }

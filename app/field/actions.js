@@ -9,7 +9,7 @@ import { lengths, recut } from "./adaptive.js";
 import { guidance, research } from "./knowledge.js";
 import { $, act, clock, download, esc, field, link, path } from "./ui.js";
 import { loadPlayer, playCut, playRange } from "./playback.js";
-import { playThrough, stopThrough } from "./cutdesk.js";
+import { pauseCut } from "./cutroom.js";
 import { pictureDraft, relatedMaterial, resolve, select } from "./library.js";
 import { api, uid } from "./workspace.js";
 import { suggestCutaways, takes, changeEdge, cutaway, splitAt } from "./speech.js";
@@ -542,8 +542,7 @@ export async function actions(c, action, id, button) {
       }
       return save(c);
     }
-    case "playCut": stopThrough(); return playCut(c);
-    case "playThrough": return playThrough(c);
+    case "playCut": pauseCut(); return playCut(c);
     case "scriptFile": return download(name + ".txt", [name, doc.brief, ...list.map(s => s.line)].join("\n\n"));
     case "handoff":
       return dialog("Download files", `<p>Share the edit on paper or take captions into another editor.</p>

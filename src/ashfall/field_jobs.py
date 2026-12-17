@@ -1,5 +1,8 @@
 """Only source IDs from the current catalog can become media paths."""
+from array import array
 from functools import lru_cache
+import json
+import os
 import subprocess
 import re
 import threading
@@ -243,8 +246,31 @@ class Studio:
             path = self.source({'shot': key, 'source': row.get('source')}, {})
         return thumbnail(path, at, vision.stamp(path))
 
+    def wave(self, key):
+        """Display peaks of a shot's own sound, 20 a second, cached in the workspace."""
+        if not MEDIA_KEY.fullmatch(key) or not (row := self.work.source('shots', key)):
+            raise ValueError('Waveform not available.')
+        path = self.source({'shot': key, 'source': row.get('source')}, {})
+        cache = self.work.root / 'waves' / (key + '.json')
+        if cache.exists() and cache.stat().st_mtime >= path.stat().st_mtime:
+            return json.loads(cache.read_text())
+        with DECODERS:
+            raw = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', str(path), '-vn', '-ac', '1', '-ar', '8000',
+                                  '-f', 'f32le', '-'], capture_output=True, timeout=600).stdout
+        samples = array('f')
+        samples.frombytes(raw[:len(raw) // 4 * 4])
+        step = 8000 // WAVE_RATE
+        peaks = [round(max(map(abs, samples[i:i + step])), 4) for i in range(0, len(samples), step)]
+        data = {'rate': WAVE_RATE, 'peaks': peaks}
+        cache.parent.mkdir(exist_ok=True)
+        temp = cache.with_suffix('.tmp')
+        temp.write_text(json.dumps(data, separators=(',', ':')))
+        os.replace(temp, cache)
+        return data
+
 
 DECODERS = threading.BoundedSemaphore(2)
+WAVE_RATE = 20
 
 
 @lru_cache(maxsize=128)

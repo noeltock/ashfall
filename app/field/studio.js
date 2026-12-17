@@ -8,7 +8,7 @@ import { preferences, memoryPanel } from "./preferences.js";
 import { shelfPanel } from "./knowledge.js";
 import { $, act, clock, download, esc, field, heading, icon, link, options, panel, path } from "./ui.js";
 import { loadPlayer } from "./playback.js";
-import { cutKeys, mountStrip, stopThrough } from "./cutdesk.js";
+import { cutKeys, disposeCut, mountCut } from "./cutroom.js";
 import { api, drafts } from "./workspace.js";
 import { library, ref, resolve } from "./library.js";
 import { showRange, archiveFilm, browse, chatRows, home, log, results, slate } from "./browse.js";
@@ -109,7 +109,7 @@ function refreshMonitor() {
 }
 
 function draw(reset = false) {
-  stopThrough();
+  disposeCut();
   const old = $(".desk").scrollTop;
   const rail = $("#matches .rail")?.scrollTop || 0;
   c.doc = null;
@@ -143,8 +143,7 @@ function draw(reset = false) {
     }
   }
   if (c.queryShots === null) updateMatches(c);
-  loadPlayer(c.lib, c.trial || c.doc?.scenes?.[c.index]);
-  mountStrip(c);
+  if (!mountCut(c)) loadPlayer(c.lib, c.trial || c.doc?.scenes?.[c.index]);
   showRange(c);
   readyScreen(c);
 }

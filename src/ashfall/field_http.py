@@ -146,6 +146,8 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(image)
                 return
+            elif action == 'wave':
+                return self.reply(studio.wave(query['id']))
             elif action == 'picture-job':
                 return self.reply(studio.picture_job)
             elif action == 'pictures':

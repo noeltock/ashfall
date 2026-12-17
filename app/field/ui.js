@@ -46,7 +46,7 @@ export function scenes(lib, items, action, active) {
 }
 export const tile = (s, label, href, meta = "") => `<a class="tile" href="${esc(href)}"><div class="tile-picture">${thumb(s)}</div>
   <span class="row-title">${esc(label)}</span><span class="row-meta">${esc(meta)}</span></a>`;
-function framing(scene) {
+export function framing(scene) {
   const fit = scene?.fit === "fill" ? "cover" : "contain";
   const pos = Math.max(0, Math.min(1, scene?.crop ?? 0.5)) * 100;
   return `object-fit:${fit};object-position:${pos}% ${pos}%`;

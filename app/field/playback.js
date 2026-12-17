@@ -6,7 +6,7 @@ import { captions } from "./timeline.js";
 import { api } from "./workspace.js";
 import { duration, resolve } from "./library.js";
 
-async function media(shot, prepare) {
+export async function media(shot, prepare) {
   if (!shot) throw new Error("One of the sources is offline. Reconnect it or choose a different shot.");
   if (!shot.rec) return shot.video;
   const result = await (prepare ? api("preview", { id: shot.id }) : api("preview?id=" + encodeURIComponent(shot.id)));

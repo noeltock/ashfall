@@ -14,6 +14,8 @@ export const ICONS = {
   open: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   play: '<polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/>',
   pause: '<rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/>',
+  "skip-back": '<polygon points="19 20 9 12 19 4 19 20"/><path d="M5 19V5"/>',
+  "skip-forward": '<polygon points="5 4 15 12 5 20 5 4"/><path d="M19 5v14"/>',
   "frame-back": '<path d="M17 18 11 12l6-6"/><path d="M7 6v12"/>',
   "frame-next": '<path d="m7 18 6-6-6-6"/><path d="M17 6v12"/>',
   volume: '<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/>',
