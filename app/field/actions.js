@@ -489,6 +489,9 @@ export async function actions(c, action, id, button) {
         c.index = list.length;
         list.push(...script.split("\n").filter(t => t.trim()).map(line => ({ line })));
         save(c);
+        const first = $(`[data-script="${c.index}"]`);
+        // Focus after the dialog closes, when the script is no longer inert.
+        requestAnimationFrame(() => first?.focus());
       });
     case "earlier":
     case "later":

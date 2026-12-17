@@ -113,8 +113,8 @@ export function monitor(c) {
 function script(c) {
   return panel("Script", c.doc.scenes.map((s, i) => `<div class="script-line ${i === c.index ? "active" : ""}" data-line="${i}">
     <button class="shot-link" data-act="line" data-id="${i}" aria-label="Preview line ${i + 1}">${thumb(shotAt(c.lib, s))}
-      <span class="mono">${s.shot ? clock(duration(s)) : "+ Shot"}</span></button>
-    <textarea rows="3" aria-label="Line ${i + 1}" data-script="${i}" placeholder="What do we hear or see?">${esc(s.line)}</textarea></div>`).join("") +
+      <span class="mono">${s.shot ? clock(duration(s)) : "No picture"}</span></button>
+    <textarea rows="2" aria-label="Line ${i + 1}" data-script="${i}" placeholder="What do we hear or see?">${esc(s.line)}</textarea></div>`).join("") +
     `<div class="panel-f cluster">${act("Add line", "addLine", "", "sm", "plus")}${act("Paste script", "pasteScript", "", "sm")}
     ${act("Download script", "scriptFile", "", "sm ghost push")}</div>`,
     (c.pictures?.installed && c.pictures.sources.length ? act("Match frames", "visuals", "", "sm") : "") +
@@ -124,7 +124,7 @@ function script(c) {
 
 function board(c) {
   return `<div class="grid board" data-ratio="${esc(c.doc.ratio)}" data-min="200">${c.doc.scenes.map((s, i) =>
-    `<button class="tile ${i === c.index ? "active" : ""}" data-act="line" data-id="${i}">${sceneFrame(c.lib, s, c.doc.ratio)}
+    `<button class="tile ${i === c.index ? "active" : ""}" aria-pressed="${i === c.index}" data-act="line" data-id="${i}">${sceneFrame(c.lib, s, c.doc.ratio)}
     <span class="row-meta">${i + 1} · ${s.shot ? clock(duration(s)) : "Needs a picture"}</span>
     <span class="copy">${esc(s.line || s.label || "Untitled")}</span></button>`).join("")}</div>`;
 }
@@ -133,9 +133,10 @@ export function controls(c) {
   const here = c.doc.scenes[c.index];
   if (!here) return c.undo?.id === c.doc.id ? act("Undo removal", "undo", "", "sm") : "";
   const id = c.index, cut = c.doc.kind === "film" && c.mode === "Cut";
-  return `<div class="cluster" id="move-shot">
+  const unit = c.doc.kind === "film" && c.mode === "Script" ? "Line" : "Shot";
+  return `<div class="cluster" id="move-shot" role="group" aria-label="${unit} ${id + 1} actions">
     ${id ? tool("Move earlier", "earlier", id, "left") : ""}
-    ${cut ? "" : `<span class="mono">${id + 1} / ${c.doc.scenes.length}</span>`}
+    ${cut ? "" : `<span class="mono">${unit} ${id + 1} / ${c.doc.scenes.length}</span>`}
     ${id < c.doc.scenes.length - 1 ? tool("Move later", "later", id, "right") : ""}
     ${here.shot && c.doc.kind === "film" ? act(here.locked ? "Unlock" : "Lock", "lock", id, "sm") : ""}
     ${act(here.shot ? "Duplicate shot" : "Duplicate line", "duplicate", id, "sm")}
@@ -191,13 +192,17 @@ export function editor(c) {
   c.index = Math.min(Math.max(0, c.index), Math.max(0, doc.scenes.length - 1));
   if (doc.kind === "note") {
     return heading("Notebook", act("Earlier edits", "earlierPage", "", "sm") + link("All ideas", "#notebook") + (doc.scenes.some(s => s.shot) ? link("Plan first cuts", path("discover", {story:doc.id})) : "") + act("Make a film", "makeFilm", "", "primary", "film")) +
-      `<div class="split equal"><div class="stack">${panel("Idea", field("Title", "title", doc.title, 0, "What caught your attention?") +
+      `<div class="split equal writing-desk idea-desk"><div class="stack">${panel("Idea", field("Title", "title", doc.title, 0, "What caught your attention?") +
         field("Notes", "brief", doc.brief, 6, "Write down a question, a quote or a possible ending…") +
         (doc.message ? link("Back to field notes →", path("log", { date: doc.date }), "plain") : ""))}
-        ${doc.scenes[c.index]?.shot ? `<div class="double">
-        <label class="field">Role in the story<select data-scene="beat">${options([["","From the order"],["Hook","Opening"],["Scene","Scene"],["Turn","Turn"],["Ending","Ending"]], doc.scenes[c.index].beat || "")}</select></label>
-        ${field("On-screen line", "scene.line", doc.scenes[c.index].line, 0, "Optional")}</div>` : ""}
-        ${doc.scenes.length ? panel("Attached shots", scenes(lib, doc.scenes, "line", c.index), clock(length(doc.scenes)), false) + controls(c) : ""}
+        ${doc.scenes.length ? panel("Attached shots", scenes(lib, doc.scenes, "line", c.index) +
+          (doc.scenes[c.index]?.shot ? `<div class="panel-b stack">
+            <h3>Shot ${c.index + 1}</h3>
+            <div class="double">
+              <label class="field"><span class="field-label">Role in the story</span><select data-scene="beat">${options([["","From the order"],["Hook","Opening"],["Scene","Scene"],["Turn","Turn"],["Ending","Ending"]], doc.scenes[c.index].beat || "")}</select></label>
+              ${field("On-screen line", "scene.line", doc.scenes[c.index].line, 0, "Optional")}
+            </div></div>` : ""), clock(length(doc.scenes)), false) : ""}
+        ${controls(c)}
       </div><div class="stack pin-top"><div id="monitor">${monitor(c)}</div>${findShots(c)}</div></div>`;
   }
   const filmActions = `<div class="film-actions">
@@ -219,6 +224,6 @@ export function editor(c) {
       ${doc.alignment ? `<p class="meta">${doc.alignment.matched} of ${doc.alignment.total} phrases matched · ${doc.scenes.filter(s => s.voice).length} cutaways${doc.voiceover && doc.scenes.some(s => !s.voice) ? " · " + doc.scenes.filter(s => !s.voice).length + " still need pictures" : ""}${doc.pictureSearchFailed ? " · Picture search unavailable" : ""}</p>` : ""}
       </div>`;
   }
-  return header + `<div class="split equal"><div class="stack">${c.mode === "Script" ? script(c) : board(c)}
+  return header + `<div class="split equal writing-desk"><div class="stack">${c.mode === "Script" ? script(c) : board(c)}
     ${controls(c)}</div><div class="stack pin-top"><div id="monitor">${monitor(c)}</div>${findShots(c)}</div></div>`;
 }

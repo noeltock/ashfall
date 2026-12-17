@@ -747,3 +747,30 @@
 .document-tile:not(:has(.tile-picture)) .copy { -webkit-line-clamp: 6; }
 .feature-frames { min-width: 0; }
 .feature-frames .scene-frame { min-width: 0; width: 100%; max-height: 36vh; }
+
+/* Keep the active line in reach while reading a long script or board. */
+.writing-desk:not(.idea-desk) #move-shot {
+  position: sticky;
+  bottom: var(--space-2);
+  z-index: 1;
+  padding: var(--space-2);
+  gap: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.writing-desk #move-shot .button { padding-inline: var(--space-2); }
+.writing-desk :is(.script-line, textarea, .tile, .panel-f, .fs-row) { scroll-margin-bottom: 7rem; }
+.writing-desk .script-line textarea {
+  field-sizing: content;
+  min-height: 4.5rem;
+  max-height: 35vh;
+  line-height: 1.5;
+}
+.writing-desk .script-line:not(:focus-within, :hover) textarea {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+.writing-desk .script-line.active .mono { color: var(--accent); }
+.writing-desk .board .tile.active .row-meta { color: var(--accent); }
