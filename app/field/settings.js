@@ -53,13 +53,86 @@ function workspace(c) {
       `<div>${act("Download workspace notes", "exportNotes", "", "sm")}</div>`);
 }
 
-function finder(s) {
-  return band("Related words", "Group words with similar meanings. Suggestions change when you next open a film.",
-    field("One group per line", "aliases", s.aliases, 5, "shelter kennel refuge\nvan minibus car")) +
-    band("Picture cues", "Tell Match frames what to look for when a phrase appears in your script.",
-      field("Phrase = picture to find", "cues", s.cues, 3, "supplies = hands unloading bags from a truck"));
+// Keep untouched rows byte-for-byte, including older notes and spacing.
+function ruleRow(key, text) {
+  const cue = key === "cues";
+  const parts = cue ? text.match(/^([^=]*)=([^=]*)$/) : null;
+  const input = (name, value, hint) => `<input aria-label="${name}" placeholder="${hint}" value="${esc(value)}">`;
+  const fields = !cue ? input("Related words", text, "shelter kennel refuge") :
+    parts || !text ? input("Script phrase", parts?.[1].trim(), "supplies") +
+      input("Picture to find", parts?.[2].trim(), "Hands unloading bags from a truck") :
+      input("Original picture cue", text, "Phrase = picture");
+  return `<div class="rule-row" data-original="${esc(text)}">${fields}
+    <button type="button" class="button sm ghost" data-rule="remove" aria-label="Remove ${cue ? "cue" : "group"}">×</button></div>`;
 }
 
+function rules(s, key) {
+  const cue = key === "cues";
+  const rows = (s[key] || "").split("\n").map(line => ruleRow(key, line)).join("");
+  return `<div class="rules stack" data-rules="${key}">
+    <div class="rule-head">${cue ? "<span>Script phrase</span><span>Picture to find</span>" : "<span>Words in this group</span>"}</div>
+    <div class="rule-list">${rows}</div>
+    <div class="cluster"><button class="button sm" data-rule="add">+ Add ${cue ? "cue" : "group"}</button>
+      <button class="button sm ghost" data-rule="bulk">Edit as text</button></div></div>`;
+}
+
+function finder(s) {
+  return band("Related words", "Group words with similar meanings. Suggestions change when you next open a film.", rules(s, "aliases")) +
+    band("Picture cues", "Tell Match frames what to look for when a phrase appears in your script.", rules(s, "cues"));
+}
+
+function saveRules(c, root) {
+  c.settings[root.dataset.rules] = [...root.querySelectorAll(".rule-row")].map(row => row.dataset.original).join("\n");
+  c.store.edit(c.settings);
+}
+
+export function editRule(c, el) {
+  const row = el.closest(".rule-row");
+  row.dataset.original = [...row.querySelectorAll("input")].map(input => input.value).join(" = ");
+  saveRules(c, el.closest(".rules"));
+}
+
+export function ruleAction(c, button) {
+  const root = button.closest(".rules"), key = root.dataset.rules, list = root.querySelector(".rule-list");
+  if (button.dataset.rule === "bulk") {
+    const cue = key === "cues";
+    dialog(cue ? "Edit picture cues" : "Edit related words",
+      field(cue ? "One pair per line, e.g. supplies = hands unloading bags" : "One group per line, e.g. shelter kennel refuge",
+        "lines", c.settings[key], 10), "Apply changes", () => {
+        const value = $("#sheet textarea").value;
+        if (value !== (c.settings[key] || "")) {
+          root.querySelector(".restore-rule")?.remove();
+          c.settings[key] = value;
+          c.store.edit(c.settings);
+          list.innerHTML = value.split("\n").map(line => ruleRow(key, line)).join("");
+        }
+      });
+    return;
+  }
+  if (button.dataset.rule === "add") {
+    list.insertAdjacentHTML("beforeend", ruleRow(key, ""));
+    list.lastElementChild.querySelector("input").focus();
+    return;
+  }
+  const row = button.closest(".rule-row");
+  const previous = row.previousElementSibling;
+  row.remove();
+  saveRules(c, root);
+  const add = root.querySelector('[data-rule="add"]');
+  add.focus();
+  root.querySelector(".restore-rule")?.remove();
+  const undo = document.createElement("button");
+  undo.className = "button sm restore-rule";
+  undo.textContent = "Undo removal";
+  undo.onclick = () => {
+    if (previous?.isConnected) previous.after(row);
+    else list.prepend(row);
+    saveRules(c, root);
+    row.querySelector("input").focus();
+    undo.remove();
+  };
+  add.parentElement.append(undo);
+}
 const setup = {
   pictures: ["Picture search", "Set up Ashfall’s local picture search for this installation. Check the Python environment and available storage first. Ask before downloading models. Verify it works and show me how to index my imports."],
   director: ["Local director", "Check my Ashfall installation for local director support. Find any compatible local vision models already available. Help me connect one and verify it. Ask before downloading anything."],

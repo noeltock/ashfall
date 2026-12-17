@@ -5,7 +5,7 @@ if (import.meta.env) {
 }
 import { onboarding } from "./onboarding.js";
 import { preferences } from "./preferences.js";
-import { settings, showSetup, updateSetting } from "./settings.js";
+import { editRule, ruleAction, settings, showSetup, updateSetting } from "./settings.js";
 import { $, act, clock, download, esc, icon, link, path, switchTab } from "./ui.js";
 import { loadPlayer } from "./playback.js";
 import { cutKeys, disposeCut, mountCut } from "./cutroom.js";
@@ -188,6 +188,7 @@ function input(e) {
   }
   if (el.id === "version-filter") { $("#versions").innerHTML = versionRows(c, el.value); return; }
   if (!c.doc || el.closest("dialog")) return;
+  if (el.closest(".rule-row")) return editRule(c, el);
   if (script !== undefined) {
     c.doc.scenes[Number(script)].line = el.value;
     c.queryShots = undefined;
@@ -253,6 +254,8 @@ async function start() {
   document.addEventListener("keydown", viewChange);
   document.addEventListener("click", viewChange);
   document.addEventListener("click", e => {
+    const rule = e.target.closest("[data-rule]");
+    if (rule) return ruleAction(c, rule);
     const setup = e.target.closest("[data-setup]");
     if (setup) return showSetup(setup.dataset.setup);
     const b = e.target.closest("[data-act]");
