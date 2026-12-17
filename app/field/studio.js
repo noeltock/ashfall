@@ -315,6 +315,9 @@ async function start() {
     $("#find").value = "";
     refreshMonitor();
   });
+  document.addEventListener("load", e => {
+    if (e.target.matches?.(".brief-frames img")) e.target.classList.add("loaded");
+  }, true);
   document.addEventListener("error", e => {
     if (e.target.tagName === "IMG") e.target.replaceWith(Object.assign(document.createElement("span"), { className: "blank", title: "Frame unavailable" }));
   }, true);

@@ -705,6 +705,10 @@
 .brief-frames .tile { align-content: start; text-align: left; min-width: 0; }
 .brief-frames .tile-picture { display: block; width: 100%; background: var(--video); aspect-ratio: 4/3; max-height: 28vh; }
 .brief-frames .tile-picture img { object-fit: contain; }
+.brief-frames img:not(.loaded) { background: var(--surface); }
+@media (prefers-reduced-motion: no-preference) {
+  .brief-frames img:not(.loaded) { animation: skeleton 1.4s ease-in-out infinite; }
+}
 .beat-label {
   display: inline-flex;
   align-items: center;

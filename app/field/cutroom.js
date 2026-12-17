@@ -37,7 +37,7 @@ function reveal() {
 const editing = c => c.view === "films" && c.mode === "Cut" && c.doc?.kind === "film";
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const round = v => +v.toFixed(3);
-const typing = el => el.closest?.("input:not([type=checkbox]), select, textarea, [contenteditable]");
+const typing = el => el.closest?.("input, select, textarea, [contenteditable]");
 
 // The shots that can play, in order, with where each starts in the film.
 function sequence(c) {
@@ -528,6 +528,8 @@ export function cutKeys(c, e, run) {
   }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const list = c.doc.scenes;
+  // Space activates focused controls. Leave their native click intact.
+  if (e.code === "Space" && e.target.closest("button, a")) return;
   if (e.code === "Space" || key === "k") {
     e.preventDefault();
     if (!e.repeat) room.toggle();
